@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6b21a8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ช่วยอ่าน">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ช่วยอ่าน</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--fs:18px;--bg:#faf7ff;--card:#fff;--tx:#241536;--mu:#6b5b80;--pr:#6b21a8;--pr2:#9333ea;--soft:#f3e8ff;--bd:#e4d7f5;--hl:#ede0ff;--warn:#fde68a;--bad:#fecaca;--ok:#16a34a}
+[data-theme=dark]{--bg:#140b22;--card:#1f1233;--tx:#efe7fb;--mu:#b9a6d3;--pr:#c084fc;--pr2:#a855f7;--soft:#2b1846;--bd:#3a2559;--hl:#3b1f63;--warn:#6b5310;--bad:#6b1d1d}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Sarabun,system-ui,sans-serif;font-size:var(--fs);background:var(--bg);color:var(--tx);line-height:1.7}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:#6b21a8;color:#fff}
+[data-theme=dark] header{background:#2a1450}
+header h1{font-size:1.15em;margin:0 6px 0 0;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+nav button{background:transparent;color:#fff;border:0;padding:6px 12px;border-radius:999px;font:inherit;font-size:.9em;white-space:nowrap;cursor:pointer;opacity:.85}
+nav button.on{background:rgba(255,255,255,.22);opacity:1;font-weight:700}
+#net{font-size:.75em;white-space:nowrap}
+main{padding:12px 12px 150px;max-width:1700px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.b{font:inherit;font-size:.88em;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 12px;border-radius:10px;cursor:pointer}
+.b.p{background:var(--pr);border-color:var(--pr);color:#fff}[data-theme=dark] .b.p{color:#1a0b2e}
+.b.d{color:#dc2626}.b[disabled]{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mu{color:var(--mu);font-size:.85em}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:120px;line-height:1.8}
+label{display:block;margin:10px 0 4px;font-weight:600;font-size:.9em}
+details summary{cursor:pointer}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:calc(100vh - 230px)}
+.pane{position:relative;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;-webkit-overflow-scrolling:touch}
+.zb{position:sticky;top:-10px;z-index:2;background:var(--card);padding:4px 0 8px}
+.pdfpage{position:relative;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.pdfpage canvas,.pdfpage img{width:100%;display:block}
+.pdfpage .pn{position:absolute;top:4px;right:6px;background:#6b21a8;color:#fff;font-size:12px;padding:0 6px;border-radius:6px}
+.pdfpage.cur{outline:3px solid var(--pr2)}
+.sec{padding:10px 12px;border-radius:10px;margin-bottom:6px;cursor:pointer;border:1px solid transparent;white-space:pre-wrap}
+.sec:hover{border-color:var(--bd)}.sec.cur{background:var(--hl);border-color:var(--pr2)}
+.sec h4{margin:0 0 4px;color:var(--pr);font-size:.95em}
+.ed{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:12px}
+.ed.dirty{border-color:#f59e0b}.ed.ok{border-left:6px solid var(--ok)}
+.ed .hd{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.ed .hd .t{flex:1}.ed .hd .pg{width:76px}
+.ed textarea{min-height:150px}
+.ed .row .b{font-size:.8em;padding:4px 9px}
+.chk{white-space:pre-wrap;font-size:.9em;background:var(--bg);border-radius:8px;padding:8px;margin-top:6px}
+mark.n{background:var(--warn);color:inherit}mark.x{background:var(--bad);color:inherit;outline:1px solid #dc2626}
+.badge{font-size:.75em;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--pr);white-space:nowrap}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--bd);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:none}
+#player.on{display:block}
+#pTitle{font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player .ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#player select{width:auto;padding:5px}
+#prog{width:100%;accent-color:#9333ea;padding:0}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+#modal.on{display:flex}
+#mbox{background:var(--card);border-radius:16px;padding:16px;max-width:820px;width:100%;max-height:88vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 16px;border-radius:10px;z-index:60;display:none;font-size:.9em;max-width:90vw}
+.doc{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qz{font-size:1.15em;white-space:pre-wrap}
+.choice{display:block;width:100%;text-align:left;margin:6px 0}
+.choice.right{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.choice.wrong{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kpi div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:1.4em;color:var(--pr)}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left}
+@media (max-width:900px),(orientation:portrait) and (max-width:1100px){.split{grid-template-columns:1fr;grid-template-rows:42% 58%;height:calc(100vh - 240px)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ช่วยอ่าน</h1>
+  <nav id="nav">
+    <button data-v="lib" class="on">คลังเอกสาร</button><button data-v="listen">ฟัง+ดู</button>
+    <button data-v="edit">แก้ข้อความ</button><button data-v="quiz">ทดสอบ</button><button data-v="set">ตั้งค่า</button>
+  </nav>
+  <span id="net"></span>
+  <button class="b" id="themeBtn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">🌙</button>
+</header>
+<main>
+  <section id="v-lib" class="view on"></section>
+  <section id="v-listen" class="view"></section>
+  <section id="v-edit" class="view"></section>
+  <section id="v-quiz" class="view"></section>
+  <section id="v-set" class="view"></section>
+</main>
+<div id="player">
+  <div id="pTitle"></div>
+  <input type="range" id="prog" min="0" max="1000" value="0">
+  <div class="ctl">
+    <button class="b" id="pPrev">⏮</button><button class="b" id="pBack">↺10</button>
+    <button class="b p" id="pPlay">▶</button><button class="b" id="pFwd">10↻</button><button class="b" id="pNext">⏭</button>
+    <select id="pRate"><option>0.75</option><option>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select>
+    <button class="b" id="pRep">🔁 วนตอนนี้</button><button class="b p" id="pFollow">📍 เลื่อนตาม</button>
+    <select id="pSleep"><option value="0">⏰ ตั้งเวลาปิด</option><option value="10">10 นาที</option><option value="20">20 นาที</option><option value="30">30 นาที</option><option value="60">60 นาที</option><option value="-1">จบเอกสาร</option></select>
+    <span class="mu" id="pTime"></span>
+  </div>
+</div>
+<div id="modal"><div id="mbox"></div></div>
+<div id="toast"></div>
+<audio id="au" preload="auto" playsinline></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<script>
+/* ================= พื้นฐาน ================= */
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const LS={get(k,d){try{const v=localStorage.getItem('ca_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){localStorage.setItem('ca_'+k,JSON.stringify(v))}};
+const toArabic=s=>String(s??'').replace(/[๐-๙]/g,c=>c.charCodeAt(0)-0x0E50);
+const escRe=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const nz=x=>String(x).replace(/^0+(?=\d)/,'');
+const numRuns=t=>(toArabic(t).replace(/(\d),(?=\d{3})/g,'$1').match(/\d+/g)||[]).map(nz);
+const arr=a=>{if(Array.isArray(a))return a;try{const x=JSON.parse(a||'[]');return Array.isArray(x)?x:[]}catch(e){return []}};
+const fmtTime=t=>{try{return new Date(t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}catch(e){return t}};
+const fmtS=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'';
+function toast(m,ms=2500){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',ms)}
+function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const TYPES={law:'กฎหมาย/ระเบียบ',exam:'ข้อสอบ',other:'อื่นๆ'};
+const CATS=['พ.ร.บ.เทศบาล','พ.ร.บ.ควบคุมอาคาร','พ.ร.บ.การผังเมือง','พ.ร.บ.การขุดดินและถมดิน','จัดซื้อจัดจ้างและพัสดุ','วิธีปฏิบัติราชการทางปกครอง','ระเบียบงานสารบรรณ','ป้องกันและบรรเทาสาธารณภัย','บริหารงานบุคคลส่วนท้องถิ่น','การเงินการคลัง อปท.','ความรู้งานช่าง/โยธา','อื่นๆ'];
+const VOICES=[['Sulafat','อบอุ่น'],['Achernar','นุ่มนวล'],['Vindemiatrix','อ่อนโยน'],['Kore','หนักแน่น'],['Aoede','สบายๆ'],['Despina','ลื่นไหล'],['Algieba','ลื่นไหล'],['Iapetus','ชัดเจน'],['Erinome','ชัดเจน'],['Charon','แบบให้ข้อมูล'],['Sadaltager','แบบผู้รู้'],['Achird','เป็นมิตร'],['Schedar','สม่ำเสมอ'],['Gacrux','สุขุม'],['Puck','สดใส'],['Leda','อ่อนเยาว์']];
+const DEF_STYLE='อ่านออกเสียงภาษาไทยต่อไปนี้ด้วยน้ำเสียงอบอุ่น สุภาพ ฟังสบาย ชัดถ้อยชัดคำ จังหวะช้าเล็กน้อย เว้นจังหวะก่อนเลขมาตราและตัวเลขสำคัญ อ่านตามข้อความทุกคำ ห้ามเพิ่มหรือข้ามคำ:';
+const CFG=Object.assign({voice:'Sulafat',style:DEF_STYLE,rate:1,fs:18,theme:'auto',goalMin:30,goalCards:20,exam:'',think:5,verify:true},LS.get('cfg',{}));
+const S={docs:[],dict:[],fixes:[],doc:null,secs:[],cur:0,view:'lib',quiz:[]};
+const P={i:-1,rep:false,follow:true,sleepAt:0,sleepEnd:false,speaking:false,tok:0,mode:'',halt:false};
+let Q={loaded:false};
+const au=$('#au');
+
+/* ================= เก็บข้อมูลในเครื่อง (IndexedDB) ================= */
+const DB={db:null,
+ open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('chuayan',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ async req(mode,f){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv',mode),r=f(t.objectStore('kv'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+ get(k){return this.req('readonly',s=>s.get(k))},set(k,v){return this.req('readwrite',s=>s.put(v,k))},
+ del(k){return this.req('readwrite',s=>s.delete(k))},keys(){return this.req('readonly',s=>s.getAllKeys())}};
+
+/* ================= เชื่อมต่อ Apps Script ================= */
+async function api(action,data={}){
+  const url=LS.get('url','');if(!url)throw new Error('ยังไม่ได้ตั้งค่า URL ของ Apps Script (ไปที่ ตั้งค่า)');
+  let r;
+  try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},data,{action,pin:LS.get('pin','')}))})}
+  catch(e){const er=new Error('เชื่อมต่ออินเทอร์เน็ตไม่ได้');er.net=true;throw er}
+  let j;try{j=await r.json()}catch(e){throw new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (ตรวจ URL หรือ Deploy ใหม่)')}
+  if(!j.ok)throw new Error(j.error);return j.data;
+}
+let qLock=Promise.resolve(),flushing=null;
+const withQueue=f=>{const r=qLock.then(f);qLock=r.catch(()=>{});return r};
+const enqueue=o=>withQueue(async()=>{const q=(await DB.get('queue'))||[];q.push(Object.assign({_q:Date.now()+'-'+Math.random()},o));await DB.set('queue',q)});
+const dropFirst=keep=>withQueue(async()=>{const q=(await DB.get('queue'))||[],o=q.shift();await DB.set('queue',q);if(o&&keep){const f=(await DB.get('failed'))||[];f.push(o);await DB.set('failed',f)}});
+async function send(action,data){
+  const item=Object.assign({action},data);
+  try{
+    // ถ้ายังมีรายการค้าง ต้องต่อคิวเพื่อไม่ให้ของเก่าไปทับของใหม่
+    if(((await DB.get('queue'))||[]).length){await enqueue(item);flushQueue();return 'Q'}
+    return await api(action,data)}
+  catch(e){if(e.net){await enqueue(item);toast('ออฟไลน์: บันทึกไว้ในเครื่องแล้ว จะส่งขึ้นเมื่อมีเน็ต',3000);return 'Q'}
+    toast('ผิดพลาด: '+e.message,5000);return null}
+}
+function flushQueue(){return flushing||(flushing=doFlush().finally(()=>flushing=null))}
+async function doFlush(){
+  let sent=0,bad=0;
+  for(;;){
+    const o=((await DB.get('queue'))||[])[0];if(!o)break;
+    const {action,_q,...d}=o;
+    try{await api(action,d);await dropFirst(false);sent++}
+    catch(e){
+      if(/ไม่พบตอน/.test(e.message)){await dropFirst(true);bad++;continue}
+      if(!e.net)toast('ส่งข้อมูลที่ค้างไม่สำเร็จ: '+e.message+' (ยังเก็บไว้ ดูได้ที่ ตั้งค่า)',6000);
+      return;
+    }
+  }
+  if(bad)toast(`มี ${bad} รายการที่ส่งไม่ได้ เก็บสำรองไว้แล้ว (ดูที่ ตั้งค่า)`,6000);
+  else if(sent)toast('ซิงก์ข้อมูลที่ค้างเรียบร้อย');
+}
+async function exportPending(){
+  const data={queue:(await DB.get('queue'))||[],failed:(await DB.get('failed'))||[]};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='chuayan-pending.json';a.click();
+}
+async function discardPending(){
+  if(!confirm('ทิ้งรายการที่ค้างส่งทั้งหมด? การแก้ไขเหล่านี้จะไม่ขึ้นไปบน Drive'))return;
+  await withQueue(async()=>{await DB.del('queue');await DB.del('failed')});toast('ทิ้งแล้ว');renderSet();
+}
+async function retry(fn,label,show){
+  for(let a=0;;a++){try{return await fn()}catch(e){
+    if(/QUOTA|BUSY/.test(e.message)&&a<3){for(let s=30;s>0;s--){show&&show(`${label}: Gemini ไม่ว่างหรือโควตาเต็มชั่วคราว รออีก ${s} วินาที (ครั้งที่ ${a+1}/3)`);await sleep(1000)}continue}
+    throw e}}
+}
+function b64ToBytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function bytesToB64(u){let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+let chain=Promise.resolve();
+const serial=f=>(chain=chain.then(f).catch(e=>{console.error(e);toast('ผิดพลาด: '+e.message,4000)}));
+
+/* ================= แก้ภาษาไทย / สระลอย ================= */
+const PUA={F700:'\u0E10',F701:'\u0E34',F702:'\u0E35',F703:'\u0E36',F704:'\u0E37',F705:'\u0E48',F706:'\u0E49',F707:'\u0E4A',F708:'\u0E4B',F709:'\u0E4C',F70A:'\u0E48',F70B:'\u0E49',F70C:'\u0E4A',F70D:'\u0E4B',F70E:'\u0E4C',F70F:'\u0E0D',F710:'\u0E31',F711:'\u0E4D',F712:'\u0E47',F713:'\u0E48',F714:'\u0E49',F715:'\u0E4A',F716:'\u0E4B',F717:'\u0E4C',F718:'\u0E38',F719:'\u0E39',F71A:'\u0E3A'};
+function thaiFix(t,noRules){
+  if(!t)return '';
+  t=String(t).normalize('NFC').replace(/\r/g,'').replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'')
+   .replace(/[\uF700-\uF71A]/g,c=>PUA[c.charCodeAt(0).toString(16).toUpperCase()]||'')
+   .replace(/\u0E40\u0E40/g,'\u0E41')
+   .replace(/[ \t]+(?=[\u0E31\u0E33-\u0E3A\u0E47-\u0E4E])/g,'');
+  for(let k=0;k<2;k++)t=t.replace(/([\u0E48-\u0E4C])([\u0E31\u0E34-\u0E3A\u0E47])/g,'$2$1');
+  t=t.replace(/\u0E4D([\u0E48-\u0E4B]?)\u0E32/g,'$1\u0E33').replace(/([\u0E48-\u0E4B])\u0E4D\u0E32/g,'$1\u0E33')
+   .replace(/([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])\1+/g,'$1').replace(/([\u0E48-\u0E4B])[\u0E48-\u0E4B]+/g,'$1');
+  if(!noRules)(S.fixes||[]).forEach(f=>{if(f.find)t=t.split(String(f.find)).join(String(f.replace??''))});
+  return t.replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+}
+function checkHTML(t,flags){
+  const F=new Set((flags||[]).map(String).filter(f=>!f.startsWith('ขาด:')));
+  let h=esc(t);
+  h=h.replace(/(^|[^\u0E01-\u0E2E\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]+)/gm,'$1<mark class="x" title="สระ/วรรณยุกต์ลอย">◌$2</mark>');
+  h=h.replace(/\[\?\]/g,'<mark class="x">[?]</mark>');
+  return h.replace(/[0-9๐-๙][0-9๐-๙,.\/:]*/g,m=>numRuns(m).some(r=>F.has(r))?'<mark class="x" title="อ่านสองรอบได้ไม่ตรงกัน">'+m+'</mark>':'<mark class="n">'+m+'</mark>');
+}
+function chkSummary(t,flags){
+  const h=checkHTML(t,flags),x=(h.match(/class="x"/g)||[]).length,n=(h.match(/class="n"/g)||[]).length;
+  const miss=(flags||[]).map(String).filter(f=>f.startsWith('ขาด:')).map(f=>f.slice(4));
+  return `<details${x||miss.length?' open':''}><summary class="mu">${x?`⚠ ต้องตรวจ ${x} จุด (สีแดง) · `:''}${miss.length?`⚠ ตัวเลขที่อาจตกหล่น: ${esc(miss.join(', '))} · `:''}ตัวเลข ${n} จุด (สีเหลือง) — กดเพื่อดู/ซ่อน</summary><div class="chk">${h}</div></details>`;
+}
+function ttsPrep(t){
+  t=thaiFix(t);
+  [...S.dict].filter(d=>d.from).sort((a,b)=>String(b.from).length-String(a.from).length).forEach(d=>{t=t.split(String(d.from)).join(String(d.to??''))});
+  return toArabic(t).replace(/(^|[\s(])ม\.\s*(?=\d)/g,'$1มาตรา ').replace(/\((\d+)\)/g,' อนุ $1 ')
+    .replace(/(\d)\/(\d)/g,'$1 ทับ $2').replace(/\s*\|\s*/g,' , ').replace(/\[\?\]/g,'');
+}
+function chunkText(t,n){
+  const out=[];let cur='';
+  t.split(/(\n+|\s+)/).forEach(p=>{
+    while(p.length>n){if(cur.trim())out.push(cur.trim());cur='';out.push(p.slice(0,n));p=p.slice(n)}
+    if((cur+p).length>n&&cur.trim()){out.push(cur.trim());cur=''}cur+=p});
+  if(cur.trim())out.push(cur.trim());return out;
+}
+function verifyNums(text,list){
+  const cnt=a=>a.reduce((o,x)=>(o[x]=(o[x]||0)+1,o),{}),A=cnt(numRuns(text)),B=cnt(numRuns(list.join(' '))),sus=[],miss=[];
+  Object.keys(A).forEach(k=>{if((B[k]||0)<A[k])sus.push(k)});
+  Object.keys(B).forEach(k=>{if((A[k]||0)<B[k])miss.push(k)});
+  return {sus,miss};
+}
+async function readPage(img,label,log){
+  const text=thaiFix(await retry(()=>api('ocr',{b64:img,mime:'image/jpeg'}),label,log));
+  let v={sus:[],miss:[]};
+  if(CFG.verify){log&&log(label+': ตรวจตัวเลขรอบสอง…');
+    try{v=verifyNums(text,await retry(()=>api('ocrNums',{b64:img,mime:'image/jpeg'}),label,log))}catch(e){v.err=e.message}}
+  return Object.assign({text},v);
+}
+
+/* ================= แบ่งตอน ================= */
+const HEAD_LAW=/^(มาตรา|ข้อ)\s*[๐-๙0-9]+(\/[๐-๙0-9]+)?(\s*(ทวิ|ตรี|จัตวา|เบญจ|ฉ|สัตต|อัฏฐ|นว|ทศ))?/;
+const HEAD_GRP=/^(หมวด\s*[๐-๙0-9]+|ส่วนที่\s*[๐-๙0-9]+|บทเฉพาะกาล|บทกำหนดโทษ)/;
+const HEAD_BARE=/^((หมวด|ส่วนที่)\s*[๐-๙0-9]+(\/[๐-๙0-9]+)?|บทเฉพาะกาล|บทกำหนดโทษ)$/;
+function headTitle(t){const l=String(t).trim().split('\n')[0],m=l.match(HEAD_LAW)||l.match(HEAD_GRP);return m?m[0].trim():''}
+function splitSections(pages,type,qStart=0){
+  const out=[];let cur=null,pre='',qn=qStart,wantName=false;
+  const push=(title,page)=>{cur={title,page,text:pre,checked:false,flags:[]};pre='';out.push(cur)};
+  pages.forEach(p=>String(p.text||'').split(/\n+/).forEach(raw=>{
+    const l=raw.trim();if(!l)return;
+    if(type==='law'){
+      if(HEAD_GRP.test(l)){pre+=(pre?'\n':'')+l;wantName=HEAD_BARE.test(l);return}
+      if(wantName){wantName=false;if(!HEAD_LAW.test(l)&&l.length<=100){pre+='\n'+l;return}}
+      const m=l.match(HEAD_LAW);if(m||!cur)push(m?m[0].trim():'ส่วนนำ',p.page);
+    }else if(type==='exam'){
+      const m=l.match(/^(?:ข้อ(?:ที่)?\s*)?([๐-๙0-9]{1,3})\s*[\.\)]/);
+      if(m&&+toArabic(m[1])===qn+1){qn++;push('ข้อ '+qn,p.page)}else if(!cur)push('ส่วนนำ',p.page);
+    }else if(!cur||cur.text.length>700)push(l.slice(0,30)+(l.length>30?'…':''),p.page);
+    cur.text+=(cur.text?'\n':'')+l;
+  }));
+  if(pre){if(cur)cur.text+='\n'+pre;else push('ส่วนนำ',pages[0]?pages[0].page:1)}
+  return out;
+}
+function assignFlags(secs,pages){
+  secs.forEach((s,i)=>{const end=secs[i+1]?secs[i+1].page:1e9,runs=new Set(numRuns(s.text)),f=new Set();
+    pages.forEach(p=>{if(p.page>=s.page&&p.page<=end)(p.sus||[]).forEach(k=>{if(runs.has(k))f.add(k)})});s.flags=[...f]});
+  pages.forEach(p=>{if(!(p.miss||[]).length)return;
+    const t=secs.find(s=>s.page===p.page)||secs.filter(s=>s.page<p.page).pop()||secs[0];
+    if(t)t.flags=(t.flags||[]).concat(p.miss.map(k=>'ขาด:'+k))});
+}
+const norm=s=>Object.assign({},s,{ord:+s.ord||0,page:+s.page||1,title:String(s.title??''),text:String(s.text??''),
+  checked:s.checked===true||String(s.checked)==='1',stale:(s.stale===true||String(s.stale)==='1')?'1':'',flags:arr(s.flags)});
+const clean=s=>({id:s.id||'',title:s.title||'',page:+s.page||1,text:s.text||'',checked:s.checked?'1':'',audioId:s.audioId||'',stale:s.stale?'1':'',flags:s.flags||[]});
+const badge=s=>s.audioId?(s.stale?'เสียงเก่า':'มีเสียง ✓'):'ยังไม่มีเสียง';
+const docTitle=id=>(S.docs.find(d=>d.id===id)||{}).title||'(เอกสารถูกลบ)';
+
+/* ================= PDF / ไฟล์ ================= */
+const openPdf=bytes=>pdfjsLib.getDocument({data:bytes.slice(),isEvalSupported:false,cMapUrl:PDFJS+'cmaps/',cMapPacked:true,standardFontDataUrl:PDFJS+'standard_fonts/'}).promise;
+async function fileBytes(fileId){
+  const b=await DB.get('file:'+fileId);if(b)return new Uint8Array(b);
+  const r=await api('getFile',{fileId}),u=b64ToBytes(r.b64);await DB.set('file:'+fileId,u.buffer);return u;
+}
+async function toImages(bytes,mime,only){
+  const out=[],MAX=2000,jpg=c=>c.toDataURL('image/jpeg',.85).split(',')[1];
+  if(String(mime).startsWith('image/')){
+    const url=URL.createObjectURL(new Blob([bytes],{type:mime}));
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('เปิดไฟล์ภาพไม่ได้'));i.src=url});
+    const sc=Math.min(1,MAX/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=img.naturalWidth*sc;c.height=img.naturalHeight*sc;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);return [jpg(c)];
+  }
+  const pdf=await openPdf(bytes);
+  for(let p=1;p<=pdf.numPages;p++){
+    if(only&&p!==only)continue;
+    const pg=await pdf.getPage(p),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:MAX/Math.max(v0.width,v0.height)}),c=document.createElement('canvas');
+    c.width=vp.width;c.height=vp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x,viewport:vp}).promise;out.push(jpg(c));c.width=c.height=0;
+  }
+  return out;
+}
+const ZB='<div class="row zb"><button class="b" onclick="zoom(this,-10)">−</button><span class="zv">100%</span><button class="b" onclick="zoom(this,10)">＋</button><span class="mu">ต้นฉบับ</span></div><div class="pages"></div>';
+function zoom(btn,d){const pane=btn.closest('.pane');pane._z=Math.max(50,Math.min(300,(pane._z||100)+d));pane.querySelector('.zv').textContent=pane._z+'%';pane.querySelectorAll('.pdfpage').forEach(p=>p.style.width=pane._z+'%')}
+async function renderPages(pane){
+  const box=pane.querySelector('.pages'),tok=pane._tok=(pane._tok||0)+1;box.innerHTML='<p class="mu">กำลังโหลดต้นฉบับ…</p>';
+  let bytes;try{bytes=await fileBytes(S.doc.fileId)}catch(e){box.innerHTML='<p class="mu">โหลดต้นฉบับไม่ได้ ('+esc(e.message)+')</p>';return}
+  if(pane._tok!==tok)return;box.innerHTML='';
+  const add=p=>{const w=document.createElement('div');w.className='pdfpage';w.dataset.p=p;w.style.width=(pane._z||100)+'%';w.innerHTML='<span class="pn">'+p+'</span>';box.appendChild(w);return w};
+  if(String(S.doc.mime).startsWith('image/')){const img=new Image();img.src=URL.createObjectURL(new Blob([bytes],{type:S.doc.mime}));add(1).prepend(img)}
+  else{
+    // วาดเฉพาะหน้าที่อยู่ใกล้จอ เพื่อไม่ให้ iPad/มือถือหน่วยความจำเต็ม
+    if(pane._io)pane._io.disconnect();if(pane._pdf)pane._pdf.destroy();
+    let pdf;try{pdf=pane._pdf=await openPdf(bytes)}catch(e){box.innerHTML='<p class="mu">เปิด PDF ไม่ได้ ('+esc(e.message)+')</p>';return}
+    const W=Math.min((box.clientWidth||800)*Math.min(devicePixelRatio||1,2),1600);
+    const draw=async w=>{
+      if(w._busy||w.querySelector('canvas'))return;w._busy=true;
+      try{
+        const pg=await pdf.getPage(+w.dataset.p),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:W/v0.width}),c=document.createElement('canvas');
+        c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        if(w._near&&pane._tok===tok)w.prepend(c);else c.width=c.height=0;
+      }catch(e){console.error(e)}finally{w._busy=false}
+    };
+    const io=pane._io=new IntersectionObserver(es=>es.forEach(en=>{
+      const w=en.target;w._near=en.isIntersecting;
+      if(w._near)draw(w);else{const c=w.querySelector('canvas');if(c){c.width=c.height=0;c.remove()}}
+    }),{root:pane,rootMargin:'800px 0px'});
+    for(let p=1;p<=pdf.numPages;p++){
+      const v=(await pdf.getPage(p)).getViewport({scale:1});if(pane._tok!==tok)return;
+      add(p).style.aspectRatio=v.width+' / '+v.height;
+    }
+    box.querySelectorAll('.pdfpage').forEach(w=>io.observe(w));
+  }
+  if(pane._want)scrollPdf(pane,pane._want);
+}
+function scrollPdf(pane,p){
+  if(!pane)return;pane._want=p;
+  const el=pane.querySelector(`.pdfpage[data-p="${p}"]`);
+  pane.querySelectorAll('.pdfpage.cur').forEach(x=>x.classList.remove('cur'));
+  if(el){el.classList.add('cur');pane.scrollTo({top:el.offsetTop-50,behavior:'smooth'})}
+}
+
+/* ================= เริ่มแอพ ================= */
+function applyCfg(){
+  document.documentElement.style.setProperty('--fs',CFG.fs+'px');
+  const dark=CFG.theme==='dark'||(CFG.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme=dark?'dark':'light';$('#themeBtn').textContent=dark?'☀️':'🌙';
+  document.querySelector('meta[name=theme-color]').content=dark?'#2a1450':'#6b21a8';
+}
+function saveCfg(){LS.set('cfg',CFG);applyCfg();send('saveSetting',{key:'cfg',value:CFG})}
+const cacheInit=()=>DB.set('init',{docs:S.docs,dict:S.dict,fixes:S.fixes,settings:{cfg:CFG}});
+async function loadInit(){
+  try{const d=await api('init');S.docs=d.docs;S.dict=d.dict;S.fixes=d.fixes;
+    if(d.settings&&d.settings.cfg){Object.assign(CFG,d.settings.cfg);LS.set('cfg',CFG);applyCfg()}
+    await cacheInit();flushQueue()}
+  catch(e){const d=await DB.get('init');if(d){S.docs=d.docs;S.dict=d.dict;S.fixes=d.fixes;toast('ออฟไลน์: ใช้ข้อมูลในเครื่อง')}else toast('เชื่อมต่อไม่ได้: '+e.message,5000)}
+}
+function updateNet(){$('#net').textContent=navigator.onLine?'':'● ออฟไลน์'}
+async function go(v){
+  if(S.view==='edit'&&v!=='edit')await saveAll();
+  S.view=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  ({lib:renderLib,listen:renderListen,edit:renderEdit,quiz:renderQuiz,set:renderSet})[v]();
+}
+function onKey(e){
+  const mod=e.ctrlKey||e.metaKey;
+  if(e.key==='Escape'&&$('#modal').classList.contains('on')&&!$('#mbox').dataset.lock)return closeModal();
+  if(S.view==='edit'&&mod){
+    if(e.code==='KeyS'){e.preventDefault();saveAll(true)}
+    else if(e.code==='KeyF'){e.preventDefault();openFind()}
+    else if(e.key==='Enter'){e.preventDefault();const ed=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.ed');checkNext(ed?+ed.dataset.i:S.cur)}
+  }
+  if(S.view==='listen'&&e.code==='Space'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#pPlay').click()}
+}
+async function boot(){
+  applyCfg();$('#pRate').value=String(CFG.rate);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  bindPlayer();
+  $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+  $('#themeBtn').onclick=()=>{CFG.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';saveCfg()};
+  const mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',applyCfg);
+  updateNet();addEventListener('online',()=>{updateNet();flushQueue()});addEventListener('offline',updateNet);
+  $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!$('#mbox').dataset.lock)closeModal()});
+  document.addEventListener('keydown',onKey);
+  addEventListener('beforeunload',e=>{if(S.secs.some(s=>s._dirty)){saveAll();e.preventDefault();e.returnValue=''}});
+  if(!LS.get('url')||!LS.get('pin')){go('set');toast('ใส่ URL ของ Apps Script และ PIN ก่อนเริ่มใช้งาน',4000);return}
+  await loadInit();go('lib');
+}
+
+/* ================= คลังเอกสาร ================= */
+function today(){const d=LS.get('day',{}),k=new Date().toLocaleDateString('en-CA');return d.date===k?d:{date:k,min:0,cards:0}}
+function bumpDay(f,n){const d=today();d[f]=(d[f]||0)+n;LS.set('day',d)}
+function goalText(){
+  const d=today();let s=`วันนี้ฟัง ${Math.round(d.min)}/${CFG.goalMin} นาที · ทำข้อสอบ ${d.cards}/${CFG.goalCards} ข้อ`;
+  if(CFG.exam){const n=Math.ceil((new Date(CFG.exam)-new Date().setHours(0,0,0,0))/864e5);if(n>=0)s+=` · เหลือ ${n} วันถึงวันสอบ`}
+  return s;
+}
+async function renderLib(){
+  const keys=await DB.keys().catch(()=>[]),off=new Set(keys.filter(k=>String(k).startsWith('off:')).map(k=>String(k).slice(4)));
+  const pos=LS.get('pos'),pd=pos&&S.docs.find(d=>d.id===pos.docId);
+  const docs=[...S.docs].sort((a,b)=>String(a.category).localeCompare(String(b.category),'th')||String(a.title).localeCompare(String(b.title),'th'));
+  $('#v-lib').innerHTML=`<div class="card">
+   <div class="row" style="justify-content:space-between"><div class="mu">${goalText()}</div>
+   <div class="row"><button class="b p" onclick="openImport()">＋ นำเข้าเอกสาร</button><button class="b" onclick="refresh()">⟳ ซิงก์</button></div></div>
+   ${pd?`<div class="row" style="margin-top:8px"><button class="b p" onclick="openDoc('${pd.id}','listen','${pos.secId}')">▶ ฟังต่อ: ${esc(pd.title)}</button></div>`:''}
+   <div class="row" style="margin-top:8px"><input id="libQ" style="flex:1;width:auto" placeholder="ค้นหาข้ามทุกเอกสาร เช่น อุทธรณ์, ใบอนุญาต" onkeydown="if(event.key==='Enter')libSearch()"><button class="b" onclick="libSearch()">ค้นหา</button></div><div id="libR"></div></div>
+   ${docs.length?docs.map(d=>`<div class="card doc"><div><b>${esc(d.title)}</b>
+     <div class="mu">${TYPES[d.type]||''}${d.category?' · '+esc(d.category):''}${d.edition?' · '+esc(d.edition):''} · ${esc(d.pages)} หน้า ${off.has(d.id)?'<span class="badge">ออฟไลน์ ✓</span>':''}</div></div>
+     <div class="row"><button class="b p" onclick="openDoc('${d.id}','listen')">🎧 ฟัง+ดู</button><button class="b" onclick="openDoc('${d.id}','edit')">✏ แก้ข้อความ</button>
+     <button class="b" onclick="genAudioFor('${d.id}')">🔊 สร้างเสียง</button><button class="b" onclick="makeOffline('${d.id}')">⬇ เก็บไว้ออฟไลน์</button>
+     <button class="b" onclick="genQuizFor('${d.id}')">📝 ออกข้อสอบ</button><button class="b" onclick="editMeta('${d.id}')">⚙</button><button class="b d" onclick="delDoc('${d.id}')">ลบ</button></div></div>`).join('')
+   :'<div class="card mu">ยังไม่มีเอกสาร — วางไฟล์ PDF ในโฟลเดอร์ Google Drive “ช่วยอ่าน/นำเข้า” แล้วกด “นำเข้าเอกสาร”</div>'}`;
+}
+async function refresh(){toast('กำลังซิงก์…');await flushQueue();await loadInit();Q.loaded=false;renderLib()}
+async function libSearch(){
+  const q=$('#libQ').value.trim();if(!q)return;$('#libR').innerHTML='<p class="mu">กำลังค้นหา…</p>';let r=[];
+  try{r=await api('search',{q})}catch(e){
+    for(const k of (await DB.keys()).filter(k=>String(k).startsWith('doc:'))){const d=await DB.get(k);
+      d.sections.filter(s=>String(s.text).includes(q)).forEach(s=>{const t=String(s.text),i=t.indexOf(q);r.push({docId:d.doc.id,docTitle:d.doc.title,secId:s.id,title:s.title,snip:t.slice(Math.max(0,i-40),i+q.length+60)})})}}
+  $('#libR').innerHTML=r.length?r.map(x=>`<div class="sec" onclick="openDoc('${x.docId}','listen','${x.secId}')"><h4>${esc(x.docTitle)} — ${esc(x.title)}</h4>…${esc(x.snip).split(esc(q)).join('<mark class="n">'+esc(q)+'</mark>')}…</div>`).join(''):'<p class="mu">ไม่พบ</p>';
+}
+async function loadDoc(id){
+  if(S.secs.some(s=>s._dirty)){await saveAll();
+    if(S.secs.some(s=>s._dirty)){if(!confirm('ยังบันทึกการแก้ไขบางตอนไม่สำเร็จ ต้องการทิ้งการแก้ไขนั้นแล้วโหลดใหม่ไหม?'))throw new Error('ยกเลิก: การแก้ไขยังอยู่ครบ ลองกดบันทึกอีกครั้ง');S.secs.forEach(s=>s._dirty=false)}}
+  if(S.doc&&S.doc.id!==id){au.pause();stopSpeak()}
+  let d=null;
+  try{d=await api('getDoc',{docId:id});if(!d.doc)throw new Error('ไม่พบเอกสาร');await DB.set('doc:'+id,d)}
+  catch(e){d=await DB.get('doc:'+id);if(!d)throw new Error(e.net?'เอกสารนี้ยังไม่ได้เก็บไว้ออฟไลน์':e.message)}
+  const q=(await DB.get('queue'))||[];
+  q.filter(o=>o.action==='saveSection').forEach(o=>{const s=d.sections.find(x=>x.id===o.section.id);if(s)Object.assign(s,o.section)});
+  S.doc=d.doc;S.secs=d.sections.map(norm);return d;
+}
+const persistLocal=()=>S.doc?DB.set('doc:'+S.doc.id,{doc:S.doc,sections:S.secs.map(({_dirty,...r})=>r)}):null;
+async function openDoc(id,v,secId){
+  toast('กำลังเปิด…',1200);
+  try{await loadDoc(id)}catch(e){return toast(e.message,4000)}
+  const pos=LS.get('pos');const i=secId?S.secs.findIndex(s=>s.id===secId):(pos&&pos.docId===id?S.secs.findIndex(s=>s.id===pos.secId):0);
+  S.cur=Math.max(0,i);go(v);
+}
+function editMeta(id){
+  const d=S.docs.find(x=>x.id===id);
+  modal(`<h3>ข้อมูลเอกสาร</h3><label>ชื่อ</label><input id="mT" value="${esc(d.title)}">
+   <label>ประเภท</label><select id="mY">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===d.type?'selected':''}>${v}</option>`).join('')}</select>
+   <label>หมวด</label><input id="mC" list="cats" value="${esc(d.category)}"><datalist id="cats">${CATS.map(c=>`<option>${c}</option>`).join('')}</datalist>
+   <label>ฉบับ / ปี / วันที่ได้เอกสาร</label><input id="mE" value="${esc(d.edition)}">
+   <div class="row" style="margin-top:12px"><button class="b p" onclick="saveMeta('${id}')">บันทึก</button><button class="b" onclick="closeModal()">ยกเลิก</button></div>`);
+}
+async function saveMeta(id){
+  const d=S.docs.find(x=>x.id===id);Object.assign(d,{title:$('#mT').value.trim(),type:$('#mY').value,category:$('#mC').value,edition:$('#mE').value});
+  try{await api('updateDoc',{doc:d});await cacheInit();closeModal();renderLib()}catch(e){toast(e.message,4000)}
+}
+async function delDoc(id){
+  if(!confirm('ลบเอกสารนี้ออกจากแอพ? (ไฟล์ PDF ต้นฉบับยังอยู่ใน Drive โฟลเดอร์คลังเอกสาร)'))return;
+  try{await api('deleteDoc',{docId:id});S.docs=S.docs.filter(d=>d.id!==id);await DB.del('doc:'+id);await DB.del('off:'+id);await cacheInit();
+    if(S.doc&&S.doc.id===id){S.doc=null;S.secs=[]}Q.loaded=false;renderLib()}
+  catch(e){toast(e.message,4000)}
+}
+
+/* ================= นำเข้า ================= */
+async function openImport(){
+  modal('<h3>นำเข้าเอกสาร</h3><p class="mu">กำลังดูไฟล์ในโฟลเดอร์ Drive “ช่วยอ่าน/นำเข้า”…</p>');
+  let files=[];try{files=await api('listImport')}catch(e){toast(e.message,4000)}
+  modal(`<h3>นำเข้าเอกสาร</h3>
+  <label>เลือกไฟล์จาก Google Drive (โฟลเดอร์ ช่วยอ่าน/นำเข้า)</label>
+  ${files.length?files.map(f=>`<label style="font-weight:400"><input type="radio" name="imf" value="${f.id}" data-name="${esc(f.name)}" data-mime="${esc(f.mime)}" style="width:auto"> ${esc(f.name)} <span class="mu">(${(f.size/1048576).toFixed(1)} MB)</span></label>`).join(''):'<p class="mu">ไม่มีไฟล์ใหม่ในโฟลเดอร์</p>'}
+  <label>หรืออัปโหลดจากเครื่อง</label><input type="file" id="imUp" accept="application/pdf,image/*">
+  <label>ชื่อเอกสาร</label><input id="imTitle" placeholder="เช่น พ.ร.บ.ควบคุมอาคาร พ.ศ. ๒๕๒๒">
+  <label>ประเภท</label><select id="imType"><option value="law">พ.ร.บ. / ข้อกฎหมาย / ระเบียบ (แบ่งตามมาตรา/ข้อ)</option><option value="exam">เอกสารข้อสอบ (ดึงเข้าคลังข้อสอบ)</option><option value="other">อื่นๆ (หนังสือเวียน, สรุป)</option></select>
+  <label>หมวด</label><input id="imCat" list="cats"><datalist id="cats">${CATS.map(c=>`<option>${c}</option>`).join('')}</datalist>
+  <label>ฉบับ / ปี / วันที่ได้เอกสาร</label><input id="imEd" placeholder="เช่น แก้ไขเพิ่มเติม (ฉบับที่ ๕) พ.ศ. ๒๕๖๕ · ได้มา ๑ ก.ค. ๒๕๖๘">
+  <p class="mu">${CFG.verify?'✓ เปิดการตรวจตัวเลขสองรอบอยู่ (ใช้โควตา 2 ครั้งต่อหน้า)':'ปิดการตรวจตัวเลขสองรอบอยู่ (เปิดได้ที่ ตั้งค่า)'}</p>
+  <div class="row" style="margin-top:12px"><button class="b p" onclick="doImport()">เริ่มนำเข้า</button><button class="b" onclick="closeModal()">ยกเลิก</button></div>`);
+  $$('input[name=imf]').forEach(r=>r.onchange=()=>{if(!$('#imTitle').value)$('#imTitle').value=r.dataset.name.replace(/\.[^.]+$/,'')});
+  $('#imUp').onchange=e=>{const f=e.target.files[0];if(f&&!$('#imTitle').value)$('#imTitle').value=f.name.replace(/\.[^.]+$/,'')};
+}
+const fileHash=u=>{let h=2166136261;for(let i=0;i<u.length;i++)h=Math.imul(h^u[i],16777619);return u.length+'-'+(h>>>0)};
+async function doImport(){
+  const sel=$('input[name=imf]:checked'),up=$('#imUp').files[0];
+  if(!sel&&!up)return toast('เลือกไฟล์ก่อน');
+  const meta={title:$('#imTitle').value.trim()||'เอกสาร',type:$('#imType').value,category:$('#imCat').value,edition:$('#imEd').value};
+  const log=m=>modal(`<h3>กำลังนำเข้า…</h3><p>${esc(m)}</p><p class="mu">อย่าปิดหน้านี้ เอกสาร 10 หน้าใช้เวลาประมาณ 2–5 นาที</p>`);
+  $('#mbox').dataset.lock='1';
+  try{
+    let bytes,mime,fileId,name;
+    if(up){bytes=new Uint8Array(await up.arrayBuffer());mime=up.type||'application/pdf';name=up.name}
+    else{log('ดาวน์โหลดไฟล์จาก Drive…');fileId=sel.value;mime=sel.dataset.mime;bytes=b64ToBytes((await api('getFile',{fileId})).b64)}
+    const key='imp:'+fileHash(bytes)+':'+(CFG.verify?1:0),job=(await DB.get(key))||{pages:{}};
+    if(up){
+      if(job.fileId)fileId=job.fileId;
+      else{log('อัปโหลดไฟล์ขึ้น Drive…');fileId=(await api('upload',{name,mime,b64:bytesToB64(bytes)})).fileId;job.fileId=fileId;await DB.set(key,job)}
+    }
+    await DB.set('file:'+fileId,bytes.slice().buffer);
+    log('แปลงหน้าเอกสารเป็นภาพ…');const imgs=await toImages(bytes,mime);const pages=[];
+    for(let p=0;p<imgs.length;p++){
+      if(!job.pages[p]){log(`อ่านหน้า ${p+1}/${imgs.length} ด้วย Gemini…`);job.pages[p]=await readPage(imgs[p],'หน้า '+(p+1),log);await DB.set(key,job)}
+      pages.push(Object.assign({page:p+1},job.pages[p]))}
+    log('บันทึกเอกสาร…');
+    const doc=await api('createDoc',{doc:Object.assign({},meta,{fileId,mime,pages:imgs.length})});
+    const secs=splitSections(pages,meta.type);assignFlags(secs,pages);
+    let saved;
+    try{saved=await api('saveSections',{docId:doc.id,sections:secs.map(clean),note:'นำเข้า'})}
+    catch(e){await api('deleteDoc',{docId:doc.id}).catch(()=>{});throw e}
+    await DB.del(key);
+    if(meta.type==='exam'){log('ดึงข้อสอบเข้าคลัง…');try{await retry(()=>api('genQuiz',{docId:doc.id}),'ข้อสอบ',log);Q.loaded=false}catch(e){toast('ดึงข้อสอบไม่สำเร็จ: '+e.message,4000)}}
+    S.docs.push(doc);S.doc=doc;S.secs=saved.map(norm);S.cur=0;await persistLocal();await cacheInit();
+    const nf=S.secs.reduce((a,s)=>a+s.flags.length,0);
+    delete $('#mbox').dataset.lock;closeModal();toast(nf?`นำเข้าแล้ว — มีตัวเลขที่ต้องตรวจ ${nf} จุด (สีแดง)`:'นำเข้าเรียบร้อย — ตรวจข้อความก่อนสร้างเสียงนะครับ',4500);go('edit');
+  }catch(e){delete $('#mbox').dataset.lock;modal(`<h3>นำเข้าไม่สำเร็จ</h3><p>${esc(e.message)}</p><p class="mu">หน้าที่อ่านแล้วถูกเก็บไว้ในเครื่อง เลือกไฟล์เดิมแล้วนำเข้าอีกครั้งเพื่อทำต่อ</p><button class="b" onclick="closeModal()">ปิด</button>`)}
+}
+
+/* ================= ฟัง + ดูเอกสาร ================= */
+async function renderListen(){
+  const el=$('#v-listen');
+  if(!S.doc){el.innerHTML='<div class="card mu">เลือกเอกสารจากคลังก่อน แล้วกด 🎧 ฟัง+ดู</div>';return}
+  el.innerHTML=`<div class="row" style="margin-bottom:8px"><b>${esc(S.doc.title)}</b><span class="mu">${S.secs.length} ตอน</span>
+   <button class="b p" onclick="playSec(S.cur||0)">▶ เล่น</button><button class="b" onclick="go('edit')">✏ แก้ข้อความ</button>
+   <input style="max-width:260px" placeholder="ค้นหาในเอกสารนี้…" oninput="filterSecs(this.value)"></div>
+   <div class="split"><div class="pane" id="lp">${ZB}</div><div class="pane" id="ls">${S.secs.map((s,i)=>`<div class="sec ${i===S.cur?'cur':''}" data-i="${i}" onclick="playSec(${i})"><h4>${esc(s.title)} <span class="mu">· หน้า ${s.page} · ${badge(s)}</span></h4>${esc(s.text)}</div>`).join('')}</div></div>`;
+  const s=S.secs[S.cur];if(s){$('#lp')._want=s.page;const e=$(`#ls .sec[data-i="${S.cur}"]`);if(e)$('#ls').scrollTop=e.offsetTop-60}
+  renderPages($('#lp'));
+}
+function filterSecs(q){$$('#ls .sec').forEach(e=>e.style.display=!q||e.textContent.includes(q)?'':'none')}
+function markCur(){
+  if(S.view!=='listen')return;
+  $$('#ls .sec').forEach(e=>e.classList.toggle('cur',+e.dataset.i===S.cur));
+  if(P.follow){const e=$(`#ls .sec[data-i="${S.cur}"]`);if(e)$('#ls').scrollTo({top:e.offsetTop-60,behavior:'smooth'});const s=S.secs[S.cur];if(s)scrollPdf($('#lp'),s.page)}
+}
+async function getAudioBlob(s){
+  if(!s.audioId)return null;
+  const b=await DB.get('audio:'+s.id);
+  if(b&&b.aid===s.audioId)return new Blob([b.buf],{type:'audio/mpeg'});
+  try{const u=b64ToBytes((await api('getAudio',{audioId:s.audioId})).b64);await DB.set('audio:'+s.id,{aid:s.audioId,buf:u.buffer});return new Blob([u],{type:'audio/mpeg'})}
+  catch(e){return null}
+}
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+async function playSec(i){
+  const s=S.secs[i];if(!s)return;
+  if(!P.unlocked){P.unlocked=true;au.src=SILENT;au.play().catch(()=>{})}
+  stopSpeak();P.halt=false;S.cur=P.i=i;markCur();
+  $('#player').classList.add('on');$('#pTitle').textContent=S.doc.title+' — '+s.title;
+  LS.set('pos',{docId:S.doc.id,secId:s.id});mediaSession(s);
+  if(s.stale)toast('ตอนนี้ถูกแก้หลังสร้างเสียง — ใช้เสียงในเครื่องชั่วคราว');
+  const blob=s.stale?null:await getAudioBlob(s);
+  if(P.i!==i)return;
+  if(blob){P.mode='audio';if(au._u)URL.revokeObjectURL(au._u);au._u=URL.createObjectURL(blob);au.src=au._u;
+    au.defaultPlaybackRate=au.playbackRate=+$('#pRate').value;au.play().catch(()=>toast('แตะ ▶ เพื่อเริ่มเล่น'))}
+  else{au.pause();speakFallback(s)}
+}
+const thVoice=()=>('speechSynthesis' in window)?speechSynthesis.getVoices().find(v=>/^th/i.test(v.lang)):null;
+function speakFallback(s){
+  if(!('speechSynthesis' in window))return toast('อุปกรณ์นี้ไม่มีเสียงอ่านในเครื่อง');
+  const tok=++P.tok;speechSynthesis.cancel();const parts=chunkText(ttsPrep(s.text),200);
+  if(!parts.length)return onEnded();
+  P.speaking=true;P.mode='speech';setPlayIcon(true);$('#pTime').textContent='🗣 เสียงในเครื่อง';
+  parts.forEach((p,k)=>{const u=new SpeechSynthesisUtterance(p);u.lang='th-TH';const v=thVoice();if(v)u.voice=v;u.rate=+$('#pRate').value;
+    if(k===parts.length-1)u.onend=()=>{if(tok!==P.tok)return;P.speaking=false;onEnded()};speechSynthesis.speak(u)});
+}
+function say(t){return new Promise(res=>{
+  if(!('speechSynthesis' in window))return res();
+  const parts=chunkText(ttsPrep(t),200);if(!parts.length)return res();
+  parts.forEach((p,k)=>{const u=new SpeechSynthesisUtterance(p);u.lang='th-TH';const v=thVoice();if(v)u.voice=v;u.rate=+CFG.rate||1;
+    if(k===parts.length-1)u.onend=u.onerror=()=>res();speechSynthesis.speak(u)})})}
+function stopSpeak(){P.tok++;P.speaking=false;if('speechSynthesis' in window)speechSynthesis.cancel()}
+function setPlayIcon(on){$('#pPlay').textContent=on?'⏸':'▶'}
+function sleepCheck(){if(P.sleepAt&&Date.now()>=P.sleepAt){P.sleepAt=0;P.halt=true;au.pause();stopSpeak();setPlayIcon(false);$('#pSleep').value='0';toast('ครบเวลาที่ตั้งไว้ — หยุดเล่นแล้ว')}}
+function onEnded(){
+  if(P.halt){P.halt=false;return}
+  if(P.rep)return playSec(P.i);
+  if(P.i+1<S.secs.length)return playSec(P.i+1);
+  setPlayIcon(false);if(P.sleepEnd){P.sleepEnd=false;$('#pSleep').value='0'}toast('จบเอกสารแล้ว');
+}
+function mediaSession(s){
+  if(!('mediaSession' in navigator))return;
+  navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:S.doc.title,album:'ช่วยอ่าน'});
+  [['play',()=>au.play()],['pause',()=>au.pause()],['previoustrack',()=>playSec(Math.max(0,P.i-1))],['nexttrack',()=>playSec(P.i+1)],
+   ['seekbackward',()=>{au.currentTime=Math.max(0,au.currentTime-10)}],['seekforward',()=>{au.currentTime+=10}]]
+   .forEach(([a,f])=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}});
+}
+function bindPlayer(){
+  au.onended=()=>{if(au.src!==SILENT)onEnded()};au.onplay=()=>setPlayIcon(true);au.onpause=()=>setPlayIcon(false);
+  au.ontimeupdate=()=>{if(au.duration&&au.src!==SILENT){$('#prog').value=au.currentTime/au.duration*1000;$('#pTime').textContent=fmtS(au.currentTime)+' / '+fmtS(au.duration)}sleepCheck()};
+  $('#prog').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
+  $('#pPlay').onclick=()=>{if(P.speaking){stopSpeak();setPlayIcon(false)}else if(P.mode==='audio'&&au.src&&au.paused&&!au.ended)au.play();else if(!au.paused)au.pause();else playSec(Math.max(S.cur,0))};
+  $('#pPrev').onclick=()=>playSec(Math.max(0,P.i-1));$('#pNext').onclick=()=>playSec(P.i+1);
+  $('#pBack').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-10)};$('#pFwd').onclick=()=>{au.currentTime+=10};
+  $('#pRate').onchange=e=>{au.playbackRate=+e.target.value;CFG.rate=+e.target.value;LS.set('cfg',CFG)};
+  $('#pRep').onclick=e=>{P.rep=!P.rep;e.currentTarget.classList.toggle('p',P.rep)};
+  $('#pFollow').onclick=e=>{P.follow=!P.follow;e.currentTarget.classList.toggle('p',P.follow)};
+  $('#pSleep').onchange=e=>{const v=+e.target.value;P.sleepAt=v>0?Date.now()+v*60000:0;P.sleepEnd=v===-1;if(v)toast(v>0?`จะหยุดเล่นใน ${v} นาที`:'จะหยุดเมื่อจบเอกสาร')};
+  setInterval(()=>{if((P.mode==='audio'&&!au.paused)||P.speaking)bumpDay('min',.25);sleepCheck()},15000);
+}
+
+/* ================= สร้างเสียง (Gemini → MP3) ================= */
+function pcmToMp3(i16,rate){
+  const enc=new lamejs.Mp3Encoder(1,rate,64),out=[];
+  for(let i=0;i<i16.length;i+=1152){const b=enc.encodeBuffer(i16.subarray(i,i+1152));if(b.length)out.push(new Uint8Array(b))}
+  const e=enc.flush();if(e.length)out.push(new Uint8Array(e));return new Blob(out,{type:'audio/mpeg'});
+}
+function joinPcm(a){const n=a.reduce((x,b)=>x+(b.length&~1),0),u=new Uint8Array(n);let o=0;a.forEach(b=>{const l=b.length&~1;u.set(b.subarray(0,l),o);o+=l});return new Int16Array(u.buffer)}
+async function ttsBlob(text,show){
+  const chunks=chunkText(text,2500),pcm=[];let rate=24000;
+  for(let c=0;c<chunks.length;c++){show&&show(`ส่วนที่ ${c+1}/${chunks.length} — Gemini กำลังสร้างเสียง…`);
+    const r=await retry(()=>api('tts',{text:chunks[c],voice:CFG.voice,style:CFG.style}),'เสียง',show);
+    const m=/rate=(\d+)/.exec(r.mime||'');if(m)rate=+m[1];pcm.push(b64ToBytes(r.b64))}
+  show&&show('แปลงเป็น MP3…');await sleep(30);return pcmToMp3(joinPcm(pcm),rate);
+}
+let genCancel=false;
+async function genAudioFor(id){try{await loadDoc(id)}catch(e){return toast(e.message,4000)}genAudioDoc()}
+async function genAudioDoc(all){
+  if(!navigator.onLine)return toast('ต้องต่ออินเทอร์เน็ตเพื่อสร้างเสียง');
+  if(S.view==='edit')await saveAll();
+  if(all===true&&!confirm('สร้างเสียงใหม่ทุกตอนของเอกสารนี้? (ใช้โควตามาก เหมาะกับตอนเปลี่ยนเสียง)'))return;
+  const todo=S.secs.filter(s=>s.text.trim()&&(all===true||!s.audioId||s.stale));
+  if(!todo.length)return toast('ทุกตอนมีเสียงล่าสุดแล้ว ✓');
+  genCancel=false;$('#mbox').dataset.lock='1';
+  for(let k=0;k<todo.length;k++){
+    if(genCancel)break;const s=todo[k];
+    const show=m=>modal(`<h3>สร้างเสียง ${k+1}/${todo.length}</h3><p>${esc(s.title)}</p><p class="mu">${esc(m)}</p><button class="b" onclick="genCancel=true;this.textContent='จะหยุดหลังตอนนี้…'">หยุด (กลับมาทำต่อได้)</button>`);
+    try{
+      const blob=await ttsBlob(ttsPrep(s.text),show),buf=new Uint8Array(await blob.arrayBuffer());
+      show('อัปโหลดเสียงขึ้น Drive…');const r=await api('saveAudio',{secId:s.id,b64:bytesToB64(buf)});
+      s.audioId=r.audioId;s.stale='';await DB.set('audio:'+s.id,{aid:r.audioId,buf:buf.buffer});await persistLocal();
+    }catch(e){
+      delete $('#mbox').dataset.lock;
+      modal(`<h3>หยุดสร้างเสียง</h3><p>${esc(e.message)}</p><p class="mu">สร้างเสร็จแล้ว ${k}/${todo.length} ตอน ถ้าโควตาวันนี้หมด ให้กด “สร้างเสียง” ใหม่พรุ่งนี้ ระบบจะทำต่อเฉพาะตอนที่ยังไม่มีเสียง ระหว่างนี้ตอนที่ยังไม่มีเสียงจะใช้เสียงในเครื่องแทน</p><button class="b" onclick="closeModal()">ปิด</button>`);
+      return;
+    }
+  }
+  delete $('#mbox').dataset.lock;closeModal();toast(genCancel?'หยุดแล้ว — กดสร้างเสียงอีกครั้งเพื่อทำต่อ':'สร้างเสียงเสร็จแล้ว ✓',3000);
+  if(S.view==='edit')renderEdit();if(S.view==='listen')renderListen();
+}
+async function makeOffline(id){
+  modal('<h3>กำลังเก็บไว้ออฟไลน์…</h3><p id="offp" class="mu"></p>');
+  try{await loadDoc(id);$('#offp').textContent='ดาวน์โหลดต้นฉบับ…';await fileBytes(S.doc.fileId);let k=0;
+    for(const s of S.secs){$('#offp').textContent=`ดาวน์โหลดเสียง ${++k}/${S.secs.length}`;if(s.audioId&&!s.stale)await getAudioBlob(s)}
+    await loadQuiz();await DB.set('off:'+id,Date.now());closeModal();toast('พร้อมใช้ออฟไลน์แล้ว ✓');renderLib()}
+  catch(e){modal(`<h3>ไม่สำเร็จ</h3><p>${esc(e.message)}</p><button class="b" onclick="closeModal()">ปิด</button>`)}
+}
+
+/* ================= แก้ข้อความ (แก้ได้ตลอด + ประวัติ) ================= */
+const edT={},ckT={};
+const edHTML=(s,i)=>`<div class="ed ${s.checked?'ok':''}" data-i="${i}" id="ed${i}">
+ <div class="hd"><input class="t" value="${esc(s.title)}" oninput="edIn(${i})" onblur="saveSec(${i})" placeholder="หัวข้อ">
+ <input class="pg" type="number" min="1" value="${s.page}" oninput="edIn(${i})" title="หน้า"><span class="badge">${badge(s)}</span></div>
+ <textarea oninput="edIn(${i})" onfocus="edFocus(${i})" onblur="saveSec(${i})">${esc(s.text)}</textarea>
+ <div class="ck">${chkSummary(s.text,s.flags)}</div>
+ <div class="row" style="margin-top:6px">
+ <button class="b ${s.checked?'p':''}" onclick="toggleCheck(${i})">${s.checked?'✓ ตรวจแล้ว':'☐ ตรวจแล้ว'}</button>
+ <button class="b" onclick="secHistory(${i})">🕘 ประวัติ</button>
+ <button class="b" onclick="splitAt(${i})">✂ แยกตรงเคอร์เซอร์</button>
+ <button class="b" onclick="mergeUp(${i})" ${i?'':'disabled'}>⤒ รวมกับตอนก่อน</button>
+ <button class="b" onclick="reOcr(${i})">🔄 อ่านหน้า ${s.page} ใหม่</button>
+ <button class="b" onclick="addRule(${i})">＋ ตั้งกฎจากคำที่เลือก</button>
+ <button class="b" onclick="speakTest(${i})">🗣 ฟังทดสอบ</button>
+ <button class="b d" onclick="delSec(${i})">🗑</button></div></div>`;
+async function renderEdit(){
+  const el=$('#v-edit');
+  if(!S.doc){el.innerHTML='<div class="card mu">เลือกเอกสารจากคลังก่อน แล้วกด ✏ แก้ข้อความ</div>';return}
+  el.innerHTML=`<div class="card" style="padding:10px"><div class="row">
+   <b>${esc(S.doc.title)}</b><span class="mu" id="eProg"></span>
+   <select id="eFil" style="width:auto" onchange="edFilter()"><option value="">แสดงทุกตอน</option><option value="todo">ยังไม่ตรวจ</option><option value="flag">มีจุดน่าสงสัย</option></select>
+   <button class="b p" onclick="saveAll(true)">💾 บันทึก</button><button class="b" onclick="openFind()">🔎 ค้นหา/แทนที่</button>
+   <button class="b" onclick="fixAllDoc()">🪄 แก้สระทั้งเอกสาร</button><button class="b" onclick="docHistory()">🕘 ประวัติทั้งเอกสาร</button>
+   <button class="b" onclick="genAudioDoc()">🔊 สร้างเสียง</button><button class="b" onclick="genAudioDoc(true)">🔊 สร้างใหม่ทั้งหมด</button><button class="b" onclick="go('listen')">🎧 ฟัง</button></div>
+   <div class="mu" style="margin-top:4px">คีย์ลัด: Ctrl/⌘+S บันทึก · Ctrl/⌘+Enter ตรวจแล้ว→ตอนถัดไป · Ctrl/⌘+F ค้นหา/แทนที่ · Ctrl/⌘+Z ย้อนการพิมพ์ — แก้ได้ตลอดเวลา ทุกการบันทึกเก็บฉบับเก่าไว้ในประวัติ (บันทึกอัตโนมัติหลังหยุดพิมพ์ 4 วินาที)</div></div>
+   <div class="split"><div class="pane" id="ep">${ZB}</div><div class="pane" id="es">${S.secs.map(edHTML).join('')}</div></div>`;
+  edProg();
+  const ep=$('#ep'),es=$('#es'),s=S.secs[S.cur];
+  if(s){ep._want=s.page;const e=$('#ed'+S.cur);if(e)es.scrollTop=e.offsetTop-10}
+  renderPages(ep);
+  let last=0;es.onscroll=()=>{if(Date.now()-last<300)return;last=Date.now();
+    const top=es.scrollTop+30,cur=[...es.querySelectorAll('.ed')].find(e=>e.style.display!=='none'&&e.offsetTop+e.offsetHeight>top);
+    if(cur){const p=S.secs[+cur.dataset.i].page;if(p!==ep._want)scrollPdf(ep,p)}};
+}
+function edProg(){const e=$('#eProg');if(!e)return;const d=S.secs.filter(s=>s.checked).length,f=S.secs.filter(s=>s.flags.length).length;
+  e.textContent=`ตรวจแล้ว ${d}/${S.secs.length}${f?` · มีจุดต้องตรวจ ${f} ตอน`:''}`}
+function edFilter(){const v=$('#eFil')?$('#eFil').value:'';S.secs.forEach((s,i)=>{const e=$('#ed'+i);if(e)e.style.display=!v||(v==='todo'&&!s.checked)||(v==='flag'&&(s.flags.length||/class="x"/.test(checkHTML(s.text))))?'':'none'})}
+function replaceEd(i){const e=$('#ed'+i);if(e)e.outerHTML=edHTML(S.secs[i],i);edProg();edFilter()}
+function edFocus(i){S.cur=i;window._fpos=0;const s=S.secs[i];if(s)scrollPdf($('#ep'),s.page)}
+function edIn(i){
+  const s=S.secs[i],box=$('#ed'+i);if(!s||!box)return;
+  s.title=box.querySelector('.t').value;s.page=Math.max(1,+box.querySelector('.pg').value||1);s.text=box.querySelector('textarea').value;s._dirty=true;box.classList.add('dirty');
+  clearTimeout(ckT[i]);ckT[i]=setTimeout(()=>{const c=box.querySelector('.ck');if(c){const d=c.querySelector('details'),open=d&&d.open;c.innerHTML=chkSummary(s.text,s.flags);if(open)c.querySelector('details').open=true}},800);
+  clearTimeout(edT[i]);edT[i]=setTimeout(()=>saveSec(i),4000);
+}
+function saveSec(i,note){
+  const s=S.secs[i];if(!s||!s._dirty)return chain;
+  clearTimeout(edT[i]);s._dirty=false;
+  return serial(async()=>{
+    const r=await send('saveSection',{section:clean(s),note});
+    if(r===null){s._dirty=true;return}
+    if(r&&r!=='Q')s.stale=String(r.stale)==='1'?'1':'';else if(s.audioId)s.stale='1';
+    await persistLocal();
+    const k=S.secs.indexOf(s),box=k>=0&&$('#ed'+k);
+    if(box&&!s._dirty){box.classList.remove('dirty');const b=box.querySelector('.badge');if(b)b.textContent=badge(s)}
+  });
+}
+async function saveAll(show){S.secs.forEach((s,i)=>{if(s._dirty)saveSec(i)});await chain;if(show)toast(S.secs.some(s=>s._dirty)?'บันทึกไม่สำเร็จบางตอน':'บันทึกแล้ว ✓')}
+function toggleCheck(i,force){const s=S.secs[i];s.checked=force===undefined?!s.checked:force;if(s.checked)s.flags=[];s._dirty=true;replaceEd(i);saveSec(i)}
+function checkNext(i){
+  if(!S.secs[i])return;toggleCheck(i,true);
+  for(let j=i+1;j<S.secs.length;j++){const e=$('#ed'+j);if(e&&e.style.display!=='none'){e.scrollIntoView({block:'start',behavior:'smooth'});e.querySelector('textarea').focus();return}}
+  toast('ตรวจครบถึงตอนสุดท้ายแล้ว ✓');
+}
+async function restructure(fn,note){
+  if(!navigator.onLine)return toast('ต้องต่ออินเทอร์เน็ตสำหรับการแยก/รวม/ลบตอน',3500);
+  await saveAll();const backup=S.secs.map(s=>Object.assign({},s));
+  fn();
+  try{const r=await api('saveSections',{docId:S.doc.id,sections:S.secs.map(clean),note});S.secs=r.map(norm);await persistLocal();renderEdit();toast('เรียบร้อย — ฉบับก่อนหน้าเก็บไว้ใน 🕘 ประวัติทั้งเอกสาร',3000)}
+  catch(e){S.secs=backup;toast(e.message,4000);renderEdit()}
+}
+function splitAt(i){
+  const ta=$('#ed'+i+' textarea'),s=S.secs[i],pos=ta.selectionStart;
+  if(!pos||pos>=ta.value.length)return toast('คลิกวางเคอร์เซอร์ตรงจุดที่จะแยกก่อน แล้วกดปุ่มนี้',3000);
+  const a=ta.value.slice(0,pos).trim(),b=ta.value.slice(pos).trim();
+  restructure(()=>{s.text=a;if(s.audioId)s.stale='1';S.secs.splice(i+1,0,{title:headTitle(b)||s.title+' (ต่อ)',page:s.page,text:b,checked:false,flags:[],stale:'',audioId:''})},'แยกตอน '+s.title);
+}
+function mergeUp(i){
+  const s=S.secs[i],p=S.secs[i-1];if(!p||!confirm(`รวม “${s.title}” เข้ากับ “${p.title}”?`))return;
+  restructure(()=>{p.text=p.text+'\n'+s.text;p.flags=p.flags.concat(s.flags);p.checked=false;if(p.audioId)p.stale='1';S.secs.splice(i,1)},'รวมตอน '+s.title);
+}
+function delSec(i){const s=S.secs[i];if(!confirm(`ลบตอน “${s.title}”? (กู้คืนได้จาก 🕘 ประวัติทั้งเอกสาร)`))return;restructure(()=>S.secs.splice(i,1),'ลบตอน '+s.title)}
+function fixAllDoc(){
+  let n=0;const next=S.secs.map(s=>thaiFix(s.text));S.secs.forEach((s,i)=>{if(next[i]!==s.text)n++});
+  if(!n)return toast('ไม่พบสระลอยที่แก้อัตโนมัติได้ ✓');
+  if(!confirm(`พบ ${n} ตอนที่แก้สระ/วรรณยุกต์ได้อัตโนมัติ (รวมกฎของคุณ) แก้เลยไหม?\nระบบจะสำรองทั้งเอกสารไว้ก่อน ย้อนกลับได้`))return;
+  restructure(()=>S.secs.forEach((s,i)=>{if(next[i]!==s.text){s.text=next[i];if(s.audioId)s.stale='1'}}),'แก้สระทั้งเอกสาร');
+}
+function speakTest(i){if(!('speechSynthesis' in window))return toast('อุปกรณ์นี้ไม่มีเสียงในเครื่อง');if(speechSynthesis.speaking){speechSynthesis.cancel();return}say(S.secs[i].text);toast('กำลังอ่านด้วยเสียงในเครื่อง (กดอีกครั้งเพื่อหยุด)')}
+async function secHistory(i){
+  const s=S.secs[i];await saveAll();
+  modal('<h3>ประวัติ</h3><p class="mu">กำลังโหลด…</p>');
+  let h;try{h=await api('history',{secId:s.id})}catch(e){return modal(`<h3>ประวัติ</h3><p>${esc(e.message)}</p><button class="b" onclick="closeModal()">ปิด</button>`)}
+  window._h=h;
+  modal(`<h3>ประวัติ: ${esc(s.title)}</h3><p class="mu">ฉบับก่อนหน้าทั้งหมดของตอนนี้ (ใหม่สุดอยู่บน) กดกู้คืนได้ทุกฉบับ และการกู้คืนก็ย้อนกลับได้อีก</p>
+  ${h.length?h.map((x,k)=>`<div class="card"><div class="row" style="justify-content:space-between"><span class="mu">${fmtTime(x.time)} · ${esc(x.note)}</span><button class="b p" onclick="restoreSec(${i},${k})">↩ กู้คืนฉบับนี้</button></div><b>${esc(x.title)}</b><div class="chk">${esc(x.text)}</div></div>`).join(''):'<p class="mu">ยังไม่มีประวัติ (ยังไม่เคยแก้ตอนนี้)</p>'}
+  <button class="b" onclick="closeModal()">ปิด</button>`);
+}
+function restoreSec(i,k){const s=S.secs[i],x=_h[k];s.text=String(x.text??'');s.title=String(x.title??'');s._dirty=true;closeModal();replaceEd(i);saveSec(i,'กู้คืนฉบับ '+fmtTime(x.time));toast('กู้คืนแล้ว — ฉบับก่อนกู้คืนถูกเก็บในประวัติด้วย',3000)}
+async function docHistory(){
+  await saveAll();modal('<h3>ประวัติทั้งเอกสาร</h3><p class="mu">กำลังโหลด…</p>');
+  let h;try{h=await api('history',{docId:S.doc.id})}catch(e){return modal(`<h3>ประวัติ</h3><p>${esc(e.message)}</p><button class="b" onclick="closeModal()">ปิด</button>`)}
+  window._dh=h;
+  modal(`<h3>ประวัติทั้งเอกสาร</h3><p class="mu">สำเนาทั้งเอกสารก่อนแยก/รวม/ลบตอน แก้สระทั้งเอกสาร หรืออ่านหน้าใหม่ (ใหม่สุดอยู่บน)</p>
+  ${h.length?h.map((x,k)=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--bd);padding:6px 0"><span>${fmtTime(x.time)} · <span class="mu">ก่อน: ${esc(x.note)}</span></span><button class="b p" onclick="restoreDoc(${k})">↩ กู้คืนทั้งเอกสาร</button></div>`).join(''):'<p class="mu">ยังไม่มีประวัติ</p>'}
+  <div style="margin-top:10px"><button class="b" onclick="closeModal()">ปิด</button></div>`);
+}
+async function restoreDoc(k){
+  if(!confirm('กู้คืนทั้งเอกสารเป็นฉบับนี้? (ฉบับปัจจุบันจะถูกสำรองไว้ก่อน)'))return;
+  try{const snap=await api('getSnapshot',{fileId:_dh[k].text});
+    const r=await api('saveSections',{docId:S.doc.id,sections:snap.map(norm).map(clean),note:'กู้คืนฉบับ '+fmtTime(_dh[k].time)});
+    S.secs=r.map(norm);await persistLocal();closeModal();renderEdit();toast('กู้คืนทั้งเอกสารแล้ว ✓')}
+  catch(e){toast(e.message,4000)}
+}
+async function reOcr(i){
+  let p=S.secs[i].page;if(String(S.doc.mime).startsWith('image/'))p=1;
+  if(!navigator.onLine)return toast('ต้องต่ออินเทอร์เน็ต');
+  await saveAll();
+  const log=m=>modal(`<h3>อ่านหน้า ${p} ใหม่</h3><p class="mu">${esc(m)}</p>`);$('#mbox').dataset.lock='1';
+  try{
+    log('เตรียมภาพหน้า…');const imgs=await toImages(await fileBytes(S.doc.fileId),S.doc.mime,p);if(!imgs.length)throw new Error('ไม่พบหน้า '+p+' ในไฟล์');
+    log('Gemini กำลังอ่าน…');const r=await readPage(imgs[0],'หน้า '+p,log);window._ro=Object.assign({p},r);
+    delete $('#mbox').dataset.lock;
+    const cur=S.secs.filter(x=>x.page===p);
+    modal(`<h3>ผลการอ่านหน้า ${p} ใหม่</h3>${r.err?'<p class="mu">⚠ ตรวจตัวเลขรอบสองไม่สำเร็จ</p>':''}
+    <label>ข้อความใหม่ (แก้ในกล่องนี้ได้ก่อนกดแทนที่)</label><textarea id="roT" style="min-height:220px">${esc(r.text)}</textarea>
+    ${chkSummary(r.text,r.sus.concat(r.miss.map(k=>'ขาด:'+k)))}
+    <p class="mu">ตอนที่เริ่มในหน้านี้ตอนนี้มี ${cur.length} ตอน: ${esc(cur.map(x=>x.title).join(', ')||'-')}</p>
+    <div class="row"><button class="b p" onclick="replacePage()">แทนที่ตอนที่เริ่มในหน้า ${p}</button><button class="b" onclick="closeModal()">ปิด (คัดลอกข้อความไปวางเองได้)</button></div>
+    <p class="mu">ก่อนแทนที่ ระบบจะสำรองทั้งเอกสารไว้ใน 🕘 ประวัติทั้งเอกสาร · ถ้าต้นหน้ามีข้อความต่อจากหน้าก่อน จะได้ตอนชื่อ “ต่อจากหน้าก่อน” ให้ตรวจแล้วรวมหรือลบตามเหมาะสม</p>`);
+  }catch(e){delete $('#mbox').dataset.lock;modal(`<h3>ไม่สำเร็จ</h3><p>${esc(e.message)}</p><button class="b" onclick="closeModal()">ปิด</button>`)}
+}
+function replacePage(){
+  const p=_ro.p,text=$('#roT').value;
+  const qStart=S.doc.type==='exam'?Math.max(0,...S.secs.filter(x=>x.page<p).map(x=>+((toArabic(x.title).match(/ข้อ\s*(\d+)/)||[])[1]||0))):0;
+  const ns=splitSections([{page:p,text}],S.doc.type,qStart);
+  if(!ns.length)return toast('ข้อความใหม่ว่าง จึงไม่ได้แทนที่');
+  ns.forEach(x=>{if(x.title==='ส่วนนำ'&&p>1)x.title='ต่อจากหน้าก่อน'});
+  assignFlags(ns,[{page:p,sus:_ro.sus,miss:_ro.miss}]);closeModal();
+  // ตอนสุดท้ายที่เริ่มในหน้านี้อาจยาวต่อไปหน้าถัดไป ต้องไม่ให้ส่วนนั้นหาย
+  const old=S.secs.filter(x=>x.page===p),last=old[old.length-1];let keep=null,warn=false;
+  if(last){
+    const next=S.secs[S.secs.indexOf(last)+1],spans=next?next.page>p:p<(+S.doc.pages||p);
+    if(spans){
+      const tail=tailAfter(last.text,text);
+      if(tail===null){keep=Object.assign({},last,{title:last.title+' (ฉบับเดิม)',checked:false,stale:last.audioId?'1':''});warn=true}
+      else if(tail)ns[ns.length-1].text+='\n'+tail;
+    }
+  }
+  restructure(()=>{let at=S.secs.findIndex(x=>x.page>=p);if(at<0)at=S.secs.length;S.secs=S.secs.filter(x=>x.page!==p);S.secs.splice(at,0,...ns.map(norm),...(keep?[keep]:[]))},'อ่านหน้า '+p+' ใหม่').then(()=>{if(warn)alert('หาจุดต่อกับหน้าถัดไปไม่เจอ จึงเก็บตอน “(ฉบับเดิม)” ไว้ให้ ตรวจแล้วย้ายข้อความส่วนที่ต่อ หรือลบตอนนั้น')});
+}
+// หาข้อความเดิมที่อยู่ถัดจากท้ายหน้าที่อ่านใหม่ (ไม่สนช่องว่าง) คืน null ถ้าหาไม่เจอ
+function tailAfter(oldText,pageText){
+  const key=String(pageText).replace(/\s+/g,'').slice(-24);if(key.length<12)return null;
+  let flat='';const pos=[];for(let i=0;i<oldText.length;i++)if(!/\s/.test(oldText[i])){flat+=oldText[i];pos.push(i)}
+  const k=flat.lastIndexOf(key);if(k<0)return null;
+  return oldText.slice(pos[k+key.length-1]+1).trim();
+}
+async function addRule(i){
+  const ta=$('#ed'+i+' textarea'),sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);
+  if(!sel)return toast('ลากเลือกคำที่ผิดในกล่องข้อความก่อน แล้วค่อยกดปุ่มนี้',3500);
+  const to=prompt(`คำที่ผิด: "${sel}"\nพิมพ์คำที่ถูกต้อง (ระบบจะจำไว้แก้ให้อัตโนมัติในเอกสารที่นำเข้าครั้งต่อไป):`,sel);
+  if(to===null||to===sel)return;
+  S.fixes=S.fixes.filter(f=>f.find!==sel).concat([{find:sel,replace:to}]);await send('saveFixes',{rows:S.fixes});await cacheInit();
+  if(confirm('บันทึกกฎแล้ว ✓\nแก้คำนี้ในทุกเอกสารที่มีอยู่ตอนนี้ด้วยไหม?\n(OK = ทุกเอกสาร, Cancel = เฉพาะตอนนี้)'))runReplace(sel,to,'',false);
+  else{const s=S.secs[i];ta.value=s.text.split(sel).join(to);edIn(i);saveSec(i,'ใช้กฎ "'+sel+'" → "'+to+'"')}
+}
+function openFind(){
+  const ta=document.activeElement&&document.activeElement.tagName==='TEXTAREA'?document.activeElement:null,pre=ta?ta.value.slice(ta.selectionStart,ta.selectionEnd):'';
+  modal(`<h3>ค้นหา / แทนที่</h3><label>ค้นหา</label><input id="fF" value="${esc(pre||window._find||'')}"><label>แทนที่ด้วย</label><input id="fR">
+  <label>ขอบเขต</label><select id="fS"><option value="doc">เฉพาะเอกสารนี้</option><option value="all">ทุกเอกสาร</option></select>
+  <label style="font-weight:400"><input type="checkbox" id="fX" style="width:auto"> ใช้ Regular Expression</label>
+  <label style="font-weight:400"><input type="checkbox" id="fK" style="width:auto"> จำเป็นกฎแก้อัตโนมัติ (ใช้กับเอกสารที่นำเข้าครั้งต่อไปด้วย)</label>
+  <p class="mu" id="fN"></p>
+  <div class="row"><button class="b" onclick="findNext()">ค้นหาถัดไป</button><button class="b p" onclick="doReplace()">แทนที่ทั้งหมด</button><button class="b" onclick="closeModal()">ปิด</button></div>
+  <p class="mu">ทุกตอนที่ถูกแทนที่ จะมีฉบับเดิมเก็บไว้ใน 🕘 ประวัติของตอนนั้น</p>`);
+  const cnt=()=>{const f=$('#fF').value;let n=0;if(f)S.secs.forEach(s=>{try{n+=$('#fX').checked?(s.text.match(new RegExp(f,'g'))||[]).length:s.text.split(f).length-1}catch(e){}});$('#fN').textContent=f?`พบในเอกสารนี้ ${n} จุด`:''};
+  $('#fF').oninput=cnt;$('#fX').onchange=cnt;cnt();setTimeout(()=>$('#fF').focus(),50);
+}
+function findNext(){const f=$('#fF').value;if(!f)return;window._find=f;closeModal();findGo()}
+function findGo(){
+  const f=window._find,start=S.cur||0,pos=window._fpos||0;
+  for(let n=0;n<=S.secs.length;n++){const i=(start+n)%S.secs.length,k=S.secs[i].text.indexOf(f,n===0?pos:0);
+    if(k>=0){const box=$('#ed'+i),ta=box.querySelector('textarea');box.style.display='';ta.focus();ta.setSelectionRange(k,k+f.length);box.scrollIntoView({block:'center'});S.cur=i;window._fpos=k+f.length;return}}
+  toast('ไม่พบ');
+}
+async function doReplace(){
+  const f=$('#fF').value,r=$('#fR').value,all=$('#fS').value==='all',rx=$('#fX').checked,keep=$('#fK').checked;
+  if(!f)return toast('ใส่คำที่จะค้นหา');
+  if(rx){try{new RegExp(f)}catch(e){return toast('Regex ไม่ถูกต้อง')}}
+  if(keep&&!rx){S.fixes=S.fixes.filter(x=>x.find!==f).concat([{find:f,replace:r}]);await send('saveFixes',{rows:S.fixes});await cacheInit()}
+  closeModal();runReplace(f,r,all?'':S.doc.id,rx);
+}
+async function runReplace(f,r,docId,rx){
+  await saveAll();toast('กำลังแทนที่…');
+  try{const n=await api('replaceAll',{find:f,replace:r,docId,regex:rx});if(S.doc){await loadDoc(S.doc.id);if(S.view==='edit')renderEdit()}toast(`แทนที่แล้ว ${n} ตอน ✓`,3000)}
+  catch(e){toast(e.message,4000)}
+}
+
+/* ================= ทดสอบตัวเอง ================= */
+const INT=[0,1,2,4,7,15,30];
+const isoDay=(d=0)=>{const t=new Date();t.setDate(t.getDate()+d);return t.toLocaleDateString('en-CA')};
+const qn=q=>Object.assign(q,{box:+q.box||0,right:+q.right||0,wrong:+q.wrong||0,due:String(q.due||'').slice(0,10),flagged:String(q.flagged)==='1'?'1':'',choices:arr(q.choices)});
+const nrm=s=>toArabic(String(s??'')).replace(/\./g,(m,i,t)=>/\d/.test(t[i-1]||'')&&/\d/.test(t[i+1]||'')?m:'').replace(/[\s,"'“”‘’()\[\]]/g,'').toLowerCase();
+async function loadQuiz(){
+  try{S.quiz=await api('getQuiz');await DB.set('quiz',S.quiz)}catch(e){S.quiz=(await DB.get('quiz'))||[]}
+  ((await DB.get('queue'))||[]).filter(o=>o.action==='saveQuiz').forEach(o=>o.items.forEach(p=>{const q=S.quiz.find(x=>x.id===p.id);if(q)Object.assign(q,p)}));
+  S.quiz.forEach(qn);Q.loaded=true;
+}
+async function renderQuiz(){
+  const el=$('#v-quiz');
+  if(!Q.loaded){el.innerHTML='<div class="card mu">กำลังโหลดคลังข้อสอบ…</div>';await loadQuiz()}
+  if(Q.active)return showQ();
+  const all=S.quiz.filter(q=>!q.flagged),t=isoDay(),due=all.filter(q=>!q.due||q.due<=t).length,ok=all.filter(q=>q.box>=4).length;
+  const R=all.reduce((a,q)=>a+q.right,0),W=all.reduce((a,q)=>a+q.wrong,0),fl=S.quiz.length-all.length,byDoc={};
+  all.forEach(q=>{const o=byDoc[q.docId]=byDoc[q.docId]||{n:0,r:0,w:0};o.n++;o.r+=q.right;o.w+=q.wrong});
+  const rows=Object.entries(byDoc).map(([id,o])=>Object.assign({id,acc:o.r+o.w?o.r/(o.r+o.w):-1},o)).sort((a,b)=>a.acc-b.acc);
+  el.innerHTML=`<div class="card"><div class="kpi"><div><b>${all.length}</b>ข้อในคลัง</div><div><b>${due}</b>ถึงรอบทบทวน</div><div><b>${ok}</b>จำได้แล้ว</div><div><b>${R+W?Math.round(R/(R+W)*100)+'%':'-'}</b>ตอบถูก</div></div><p class="mu">${goalText()}</p></div>
+   <div class="card"><h3 style="margin-top:0">เริ่มทดสอบ</h3>
+   <label>เอกสาร</label><select id="qD"><option value="">ทุกเอกสาร</option>${Object.keys(byDoc).map(id=>`<option value="${id}">${esc(docTitle(id))} (${byDoc[id].n})</option>`).join('')}</select>
+   <label>รูปแบบ</label><select id="qM"><option value="mix">ผสมทุกแบบ</option><option value="card">การ์ดคำถาม</option><option value="cloze">เติมคำ</option><option value="mcq">ปรนัย 4 ตัวเลือก</option><option value="listen">ฟังแล้วตอบ (ไม่ต้องดูจอ)</option></select>
+   <label>จำนวนข้อ</label><select id="qN"><option>10</option><option selected>20</option><option>30</option><option>50</option></select>
+   <label style="font-weight:400"><input type="checkbox" id="qDue" checked style="width:auto"> เฉพาะข้อที่ถึงรอบทบทวน (ข้อที่ตอบผิดจะวนมาบ่อยกว่า)</label>
+   <div class="row" style="margin-top:10px"><button class="b p" onclick="startQuiz()">▶ เริ่ม</button>${fl?`<button class="b" onclick="flaggedList()">ข้อที่แจ้งว่าผิด (${fl})</button>`:''}<button class="b" onclick="Q.loaded=false;renderQuiz()">⟳ โหลดใหม่</button></div></div>
+   <div class="card"><h3 style="margin-top:0">จุดอ่อน (เรียงจากที่ตอบถูกน้อยสุด)</h3>${rows.length?`<table><tr><th>เอกสาร</th><th>ข้อ</th><th>ถูก</th><th>ผิด</th><th>% ถูก</th></tr>${rows.map(r=>`<tr><td>${esc(docTitle(r.id))}</td><td>${r.n}</td><td>${r.r}</td><td>${r.w}</td><td>${r.acc<0?'-':Math.round(r.acc*100)+'%'}</td></tr>`).join('')}</table>`:'<p class="mu">ยังไม่มีข้อสอบ — ไปที่คลังเอกสาร แล้วกด 📝 ออกข้อสอบ</p>'}</div>`;
+}
+function startQuiz(){
+  const d=$('#qD').value,m=$('#qM').value,n=+$('#qN').value,onlyDue=$('#qDue').checked,t=isoDay();
+  let pool=S.quiz.filter(q=>!q.flagged&&(!d||q.docId===d)&&(m==='mix'||m==='listen'||q.type===m));
+  if(onlyDue)pool=pool.filter(q=>!q.due||q.due<=t);
+  if(!pool.length)return toast(onlyDue?'ไม่มีข้อที่ถึงรอบ — เอาเครื่องหมาย “เฉพาะข้อที่ถึงรอบ” ออกเพื่อทำทั้งหมด':'ไม่มีข้อสอบในเงื่อนไขนี้',4000);
+  pool=shuffle(pool).sort((a,b)=>a.box-b.box);
+  Q={loaded:true,active:true,mode:m,list:pool.slice(0,n),k:0,ok:0,bad:0,tok:0,paused:false,re:new Set()};showQ();
+}
+function showQ(){
+  const el=$('#v-quiz'),q=Q.list[Q.k];
+  if(!q){Q.active=false;Q.tok++;el.innerHTML=`<div class="card"><h3>จบชุดแล้ว 🎉</h3><p>ตอบถูก ${Q.ok} · ตอบผิด ${Q.bad}</p><button class="b p" onclick="renderQuiz()">กลับหน้าทดสอบ</button></div>`;return}
+  const head=`<div class="row" style="justify-content:space-between"><span class="mu">ข้อ ${Q.k+1}/${Q.list.length} · ${esc(docTitle(q.docId))}</span><span class="row"><button class="b" onclick="flagQ()">⚑ แจ้งข้อนี้ผิด</button><button class="b" onclick="quitQuiz()">ออก</button></span></div>`;
+  if(Q.mode==='listen')return listenQ(q,head);
+  let body='';
+  if(q.type==='mcq'&&q.choices.length){Q.ch=shuffle([...q.choices]);body=Q.ch.map((c,k)=>`<button class="b choice" data-k="${k}" onclick="pickMcq(${k})">${'กขคงจฉ'[k]||k+1}. ${esc(c)}</button>`).join('')}
+  else if(q.type==='cloze')body=`<input id="clz" placeholder="พิมพ์คำตอบ แล้วกด Enter" onkeydown="if(event.key==='Enter')checkCloze()"><div class="row" style="margin-top:8px"><button class="b p" onclick="checkCloze()">ตรวจคำตอบ</button><button class="b" onclick="reveal()">ไม่รู้ ดูเฉลย</button></div>`;
+  else body=`<button class="b p" onclick="reveal()">ดูเฉลย</button>`;
+  el.innerHTML=`<div class="card">${head}<div class="qz" style="margin:12px 0">${esc(q.q).replace(/_{3,}/g,'<b>______</b>')}</div><div id="qB">${body}</div><div id="qA"></div></div>`;
+  if(q.type==='cloze')setTimeout(()=>{const c=$('#clz');if(c)c.focus()},50);
+}
+const ansHTML=q=>`<div class="card" style="background:var(--soft);margin-top:10px"><b>เฉลย:</b> ${esc(q.answer)}${q.ref?`<div class="mu">ที่มา: <a href="#" onclick="openRef('${q.id}');return false">${esc(q.ref)}</a> (แตะเพื่อเปิดต้นฉบับ)</div>`:''}</div>`;
+function reveal(){const q=Q.list[Q.k];$$('#qB button,#qB input').forEach(b=>b.disabled=true);
+  $('#qA').innerHTML=ansHTML(q)+`<div class="row"><button class="b d" onclick="grade(0)">✗ จำไม่ได้</button><button class="b" onclick="grade(1)">ยาก</button><button class="b p" onclick="grade(2)">✓ จำได้</button></div>`}
+function pickMcq(k){const q=Q.list[Q.k],ok=nrm(Q.ch[k])===nrm(q.answer);
+  $$('#qB .choice').forEach(b=>{b.disabled=true;const c=Q.ch[+b.dataset.k];if(nrm(c)===nrm(q.answer))b.classList.add('right');else if(+b.dataset.k===k)b.classList.add('wrong')});
+  $('#qA').innerHTML=`<p><b>${ok?'✓ ถูกต้อง':'✗ ยังไม่ถูก'}</b></p>`+ansHTML(q)+`<button class="b p" onclick="grade(${ok?2:0})">ข้อต่อไป →</button>`}
+function checkCloze(){const q=Q.list[Q.k],v=$('#clz').value;if(!v.trim())return reveal();const ok=nrm(v)===nrm(q.answer);
+  $$('#qB button,#qB input').forEach(b=>b.disabled=true);
+  $('#qA').innerHTML=`<p><b>${ok?'✓ ถูกต้อง':'✗ ยังไม่ถูก'}</b></p>`+ansHTML(q)+`<div class="row">${ok?'':'<button class="b" onclick="grade(2)">ที่จริงฉันตอบถูก</button>'}<button class="b p" onclick="grade(${ok?2:0})">ข้อต่อไป →</button></div>`}
+function grade(g){
+  const q=Q.list[Q.k];if(!q)return;
+  if(g===0){q.box=0;q.due=isoDay(0);q.wrong++;Q.bad++;if(!Q.re.has(q.id)){Q.re.add(q.id);Q.list.push(q)}}
+  else{if(g===2)q.box=Math.min(INT.length-1,q.box+1);q.due=isoDay(g===2?INT[q.box]:1);q.right++;Q.ok++}
+  bumpDay('cards',1);DB.set('quiz',S.quiz);
+  send('saveQuiz',{items:[{id:q.id,box:q.box,due:q.due,right:q.right,wrong:q.wrong}]});
+  Q.k++;showQ();
+}
+function flagQ(){const q=Q.list[Q.k];q.flagged='1';send('saveQuiz',{items:[{id:q.id,flagged:'1'}]});DB.set('quiz',S.quiz);Q.tok++;if('speechSynthesis' in window)speechSynthesis.cancel();Q.list.splice(Q.k,1);toast('ตัดข้อนี้ออกจากคลังแล้ว (คืนได้ภายหลัง)');showQ()}
+function quitQuiz(){Q.active=false;Q.tok++;if('speechSynthesis' in window)speechSynthesis.cancel();renderQuiz()}
+function flaggedList(){const f=S.quiz.filter(q=>q.flagged);
+  modal(`<h3>ข้อที่แจ้งว่าผิด</h3>${f.length?f.map(q=>`<div class="card"><div>${esc(q.q)}</div><div class="mu">เฉลย: ${esc(q.answer)} · ${esc(q.ref)}</div><button class="b" onclick="unflag('${q.id}')">คืนเข้าคลัง</button></div>`).join(''):'<p class="mu">ไม่มี</p>'}<button class="b" onclick="closeModal();renderQuiz()">ปิด</button>`)}
+function unflag(id){const q=S.quiz.find(x=>x.id===id);q.flagged='';send('saveQuiz',{items:[{id,flagged:''}]});DB.set('quiz',S.quiz);flaggedList()}
+async function openRef(id){
+  const q=S.quiz.find(x=>x.id===id);if(!q)return;
+  try{await loadDoc(q.docId)}catch(e){return toast(e.message,4000)}
+  const ref=toArabic(q.ref);let best=-1,bl=0;
+  S.secs.forEach((s,i)=>{const t=toArabic(s.title).trim();if(t&&t.length>bl&&new RegExp(escRe(t)+'(?!\\d)').test(ref)){best=i;bl=t.length}});
+  S.cur=Math.max(0,best);if(best<0)toast('ไม่พบมาตราที่ตรงกัน — เปิดต้นเอกสารแทน');go('listen');
+}
+async function listenQ(q,head){
+  const tok=++Q.tok;
+  $('#v-quiz').innerHTML=`<div class="card">${head}<div class="qz" style="margin:12px 0">${esc(q.q)}</div>${q.type==='mcq'?q.choices.map((c,k)=>`<div>${'กขคงจฉ'[k]||k+1}. ${esc(c)}</div>`).join(''):''}
+   <p class="mu" id="lqC">🔊 กำลังอ่านคำถาม…</p><div id="qA"></div>
+   <div class="row"><button class="b" onclick="lqPause()">${Q.paused?'▶ เล่นต่อ':'⏸ หยุด'}</button><button class="b" onclick="Q.tok++;speechSynthesis.cancel();Q.k++;showQ()">ข้าม ⏭</button><button class="b d" onclick="lqGrade(0)">✗ จำไม่ได้</button><button class="b p" onclick="lqGrade(2)">✓ จำได้</button></div></div>`;
+  if(Q.paused){$('#lqC').textContent='หยุดไว้';return}
+  let t=q.q.replace(/_{3,}/g,' เว้นว่าง ');if(q.type==='mcq')t+=' . '+q.choices.map((c,k)=>'ตัวเลือก '+('กขคงจฉ'[k]||k+1)+' '+c).join(' . ');
+  await say('ข้อ '+(Q.k+1)+' . '+t);if(tok!==Q.tok)return;
+  for(let s=CFG.think;s>0;s--){$('#lqC').textContent=`🤔 คิดก่อน… ${s}`;await sleep(1000);if(tok!==Q.tok)return}
+  $('#lqC').textContent='🔊 เฉลย';$('#qA').innerHTML=ansHTML(q);
+  await say('คำตอบคือ '+q.answer+(q.ref?' . อ้างอิง '+q.ref:''));if(tok!==Q.tok)return;
+  await sleep(1500);if(tok!==Q.tok)return;Q.k++;showQ();
+}
+function lqPause(){Q.paused=!Q.paused;Q.tok++;if('speechSynthesis' in window)speechSynthesis.cancel();showQ()}
+function lqGrade(g){Q.tok++;if('speechSynthesis' in window)speechSynthesis.cancel();grade(g)}
+async function genQuizFor(id){
+  if(!Q.loaded)await loadQuiz();
+  const n=S.quiz.filter(q=>q.docId===id).length,d=S.docs.find(x=>x.id===id);
+  modal(`<h3>ออกข้อสอบ: ${esc(d.title)}</h3><p class="mu">${d.type==='exam'?'เอกสารข้อสอบ: ดึงข้อสอบจากเอกสารเข้าคลัง':'AI ออกข้อสอบจากเนื้อหาเอกสารนี้เท่านั้น ทุกข้อมีมาตราที่มาให้แตะเปิดต้นฉบับ'}${n?` · ตอนนี้มี ${n} ข้อ`:''}</p>
+  <p class="mu">แนะนำให้ตรวจแก้ข้อความให้เรียบร้อยก่อนออกข้อสอบ</p>
+  <div class="row"><button class="b p" onclick="runGenQuiz('${id}',false)">${n?'ออกเพิ่ม':'เริ่มออกข้อสอบ'}</button>${n?`<button class="b" onclick="runGenQuiz('${id}',true)">ลบชุดเดิมแล้วออกใหม่</button>`:''}<button class="b" onclick="closeModal()">ยกเลิก</button></div>`);
+}
+async function runGenQuiz(id,replace){
+  const show=m=>modal(`<h3>กำลังออกข้อสอบ…</h3><p class="mu">${esc(m)}</p>`);$('#mbox').dataset.lock='1';show('AI กำลังอ่านเนื้อหาและออกข้อสอบ อาจใช้เวลา 1–2 นาที');
+  try{const items=await retry(()=>api('genQuiz',{docId:id,n:25,replace}),'ข้อสอบ',show);delete $('#mbox').dataset.lock;closeModal();await loadQuiz();toast(`ได้ข้อสอบ ${items.length} ข้อ ✓`,3000);
+    api('getDoc',{docId:id}).then(d=>{const n=d.sections.reduce((a,s)=>a+String(s.title).length+String(s.text).length+4,0);if(n>100000)alert('เอกสารยาวเกินกำหนด ข้อสอบชุดนี้ออกจากเนื้อหาประมาณ '+Math.round(1e7/n)+'% แรกเท่านั้น')}).catch(()=>{});if(S.view==='quiz')renderQuiz()}
+  catch(e){delete $('#mbox').dataset.lock;modal(`<h3>ไม่สำเร็จ</h3><p>${esc(e.message)}</p><button class="b" onclick="closeModal()">ปิด</button>`)}
+}
+
+/* ================= ตั้งค่า ================= */
+const toLines=(a,k1,k2)=>a.map(x=>x[k1]+'=>'+(x[k2]??'')).join('\n');
+const fromLines=(t,k1,k2)=>t.split('\n').map(l=>l.split('=>')).filter(a=>a.length>=2&&a[0].trim()).map(([f,...r])=>({[k1]:f.trim(),[k2]:r.join('=>').trim()}));
+async function renderSet(){
+  const nq=((await DB.get('queue'))||[]).length,nf=((await DB.get('failed'))||[]).length;
+  const est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate().catch(()=>null):null;
+  $('#v-set').innerHTML=`
+  <div class="card"><h3 style="margin-top:0">การเชื่อมต่อ</h3>
+   <label>URL ของ Apps Script (Web app URL ลงท้าย /exec)</label><input id="sU" value="${esc(LS.get('url',''))}" placeholder="https://script.google.com/macros/s/…/exec">
+   <label>PIN (ตรงกับ Script Properties)</label><input id="sP" type="password" value="${esc(LS.get('pin',''))}">
+   <div class="row" style="margin-top:10px"><button class="b p" onclick="saveConn()">บันทึกและทดสอบ</button></div></div>
+  ${nq||nf?`<div class="card"><h3 style="margin-top:0">ข้อมูลที่ยังไม่ได้ส่ง</h3><p class="mu">รอส่ง ${nq} รายการ · ส่งไม่ได้ ${nf} รายการ</p><div class="row"><button class="b p" onclick="flushQueue().then(renderSet)">ส่งอีกครั้ง</button><button class="b" onclick="exportPending()">ดาวน์โหลดสำรอง</button><button class="b d" onclick="discardPending()">ทิ้ง</button></div></div>`:''}
+  <div class="card"><h3 style="margin-top:0">เสียง</h3>
+   <label>เสียง Gemini</label><select id="sV">${VOICES.map(([v,d])=>`<option value="${v}" ${v===CFG.voice?'selected':''}>${v} — ${d}</option>`).join('')}</select>
+   <label>สไตล์การอ่าน (สั่งเป็นภาษาไทยได้)</label><textarea id="sS">${esc(CFG.style)}</textarea>
+   <div class="row" style="margin-top:8px"><button class="b" onclick="previewVoice()">▶ ลองฟังตัวอย่าง</button><button class="b" onclick="$('#sS').value=DEF_STYLE">คืนค่าสไตล์เริ่มต้น</button><button class="b p" onclick="saveVoice()">บันทึก</button></div>
+   <p class="mu">เปลี่ยนเสียงแล้ว เสียงที่สร้างไว้เดิมยังเป็นเสียงเก่า ถ้าต้องการเปลี่ยนทั้งเอกสาร ให้กด “🔊 สร้างใหม่ทั้งหมด” ในหน้าแก้ข้อความ</p></div>
+  <div class="card"><h3 style="margin-top:0">การแสดงผลและเป้าหมาย</h3>
+   <label>ขนาดตัวอักษร: <span id="fsv">${CFG.fs}</span>px</label><input type="range" id="sF" min="14" max="28" value="${CFG.fs}" oninput="$('#fsv').textContent=this.value;CFG.fs=+this.value;applyCfg()">
+   <label>โหมดสี</label><select id="sT"><option value="auto" ${CFG.theme==='auto'?'selected':''}>ตามเครื่อง</option><option value="light" ${CFG.theme==='light'?'selected':''}>กลางวัน</option><option value="dark" ${CFG.theme==='dark'?'selected':''}>กลางคืน</option></select>
+   <label>เป้าหมายฟังต่อวัน (นาที)</label><input type="number" id="sGm" value="${CFG.goalMin}">
+   <label>เป้าหมายทำข้อสอบต่อวัน (ข้อ)</label><input type="number" id="sGc" value="${CFG.goalCards}">
+   <label>วันสอบ (เว้นว่างได้)</label><input type="date" id="sE" value="${esc(CFG.exam)}">
+   <label>เวลาคิดในโหมดฟังแล้วตอบ (วินาที)</label><input type="number" id="sK" min="2" max="30" value="${CFG.think}">
+   <label style="font-weight:400"><input type="checkbox" id="sVf" ${CFG.verify?'checked':''} style="width:auto"> ตรวจตัวเลขซ้ำรอบสองตอนนำเข้าและอ่านหน้าใหม่ (ใช้โควตาเพิ่ม 1 ครั้งต่อหน้า)</label>
+   <div class="row" style="margin-top:10px"><button class="b p" onclick="saveOther()">บันทึก</button></div></div>
+  <div class="card"><h3 style="margin-top:0">พจนานุกรมคำอ่าน</h3><p class="mu">บรรทัดละ 1 คำ รูปแบบ <code>คำที่เขียน=>คำที่ให้อ่าน</code> เช่น <code>ผวจ.=>ผู้ว่าราชการจังหวัด</code> (มีผลกับเสียงเท่านั้น ข้อความไม่เปลี่ยน)</p>
+   <textarea id="sD" style="min-height:200px">${esc(toLines(S.dict,'from','to'))}</textarea>
+   <div class="row" style="margin-top:8px"><button class="b p" onclick="saveDict()">บันทึก</button></div></div>
+  <div class="card"><h3 style="margin-top:0">กฎแก้สระลอย / คำเพี้ยน</h3><p class="mu">บรรทัดละ 1 กฎ รูปแบบ <code>คำที่ผิด=>คำที่ถูก</code> ใช้อัตโนมัติตอนนำเข้า ตอน “แก้สระทั้งเอกสาร” และตอนสร้างเสียง</p>
+   <textarea id="sX" style="min-height:160px">${esc(toLines(S.fixes,'find','replace'))}</textarea>
+   <div class="row" style="margin-top:8px"><button class="b p" onclick="saveFixRules()">บันทึก</button><button class="b" onclick="applyRulesAll()">ใช้กฎกับทุกเอกสารตอนนี้</button></div></div>
+  <div class="card"><h3 style="margin-top:0">พื้นที่ในเครื่อง</h3><p class="mu">${est?`ใช้ไป ${(est.usage/1048576).toFixed(1)} MB จาก ${(est.quota/1048576).toFixed(0)} MB`:'ไม่ทราบ'}</p>
+   <button class="b d" onclick="clearOffline()">ลบไฟล์ที่เก็บไว้ออฟไลน์ในเครื่องนี้</button></div>
+  <div class="card"><h3 style="margin-top:0">วิธีติดตั้งแอพ</h3>
+   <p><b>iPad / iPhone:</b> เปิดด้วย Safari → ปุ่มแชร์ → “เพิ่มไปยังหน้าจอโฮม” แล้วเปิดจากไอคอนทุกครั้ง (ต้องใส่ URL และ PIN ใหม่ในแอพที่ติดตั้ง 1 ครั้ง)</p>
+   <p><b>คอมพิวเตอร์ (Chrome/Edge):</b> กดไอคอนติดตั้งท้ายช่อง URL หรือเมนู ⋮ → “ติดตั้งแอพ”</p>
+   <p><b>Android:</b> Chrome → เมนู ⋮ → “ติดตั้งแอพ” / “เพิ่มลงในหน้าจอหลัก”</p></div>`;
+}
+async function saveConn(){
+  LS.set('url',$('#sU').value.trim());LS.set('pin',$('#sP').value.trim());
+  try{await api('ping');toast('เชื่อมต่อสำเร็จ ✓');await loadInit();go('lib')}catch(e){toast('เชื่อมต่อไม่ได้: '+e.message,5000)}
+}
+function saveVoice(){CFG.voice=$('#sV').value;CFG.style=$('#sS').value;saveCfg();toast('บันทึกแล้ว ✓')}
+async function previewVoice(){
+  CFG.voice=$('#sV').value;CFG.style=$('#sS').value;toast('กำลังสร้างเสียงตัวอย่าง…',8000);
+  try{const blob=await ttsBlob(ttsPrep('สวัสดีครับ นี่คือตัวอย่างเสียงของแอพช่วยอ่าน มาตรา ๒๑ ผู้ใดจะก่อสร้างอาคาร ต้องได้รับใบอนุญาตจากเจ้าพนักงานท้องถิ่น'));
+    new Audio(URL.createObjectURL(blob)).play();toast('▶ กำลังเล่นตัวอย่าง')}catch(e){toast(e.message,5000)}
+}
+function saveOther(){
+  Object.assign(CFG,{fs:+$('#sF').value,theme:$('#sT').value,goalMin:+$('#sGm').value||30,goalCards:+$('#sGc').value||20,exam:$('#sE').value,think:Math.max(2,+$('#sK').value||5),verify:$('#sVf').checked});
+  saveCfg();toast('บันทึกแล้ว ✓');
+}
+async function saveDict(){S.dict=fromLines($('#sD').value,'from','to');await send('saveDict',{rows:S.dict});await cacheInit();toast('บันทึกพจนานุกรมแล้ว ✓')}
+async function saveFixRules(){S.fixes=fromLines($('#sX').value,'find','replace');await send('saveFixes',{rows:S.fixes});await cacheInit();toast('บันทึกกฎแล้ว ✓')}
+async function applyRulesAll(){
+  await saveFixRules();if(!S.fixes.length)return;if(!confirm(`ใช้ ${S.fixes.length} กฎกับทุกเอกสาร? (ทุกตอนที่ถูกแก้จะเก็บฉบับเดิมในประวัติ)`))return;
+  let n=0;try{for(const f of S.fixes)n+=await api('replaceAll',{find:f.find,replace:f.replace,docId:''});toast(`แก้แล้ว ${n} จุด ✓`,3000);if(S.doc)await loadDoc(S.doc.id)}catch(e){toast(e.message,4000)}
+}
+async function clearOffline(){
+  if(!confirm('ลบไฟล์ PDF/เสียงที่เก็บไว้ในเครื่องนี้? (ข้อมูลบน Google Drive ไม่หาย)'))return;
+  for(const k of await DB.keys())if(/^(file|audio|doc|off|imp):/.test(String(k)))await DB.del(k);
+  toast('ลบแล้ว');renderSet();
+}
+
+boot();
+</script>
+</body>
+</html>
